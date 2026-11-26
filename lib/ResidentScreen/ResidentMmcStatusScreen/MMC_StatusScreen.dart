@@ -108,7 +108,6 @@ class _MmcStatusscreenState extends ConsumerState<MmcStatusscreen> {
                     monthName: data.data.currentMonth.month.value,
                     pendingSummary: pendingSummary,
                   ),
-
                   SizedBox(height: 18.h),
 
                   // // 2. Outstanding & Arrears Summary Card (if there are dues or total_outstanding info)
