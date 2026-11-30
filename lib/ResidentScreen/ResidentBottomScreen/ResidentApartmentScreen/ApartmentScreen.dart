@@ -7,7 +7,7 @@ import 'package:property_association_or_resident/Core/Constant/appColor.dart';
 import 'package:property_association_or_resident/ResidentScreen/RaiseComplaintScreen/RaiseComplaint.dart';
 
 import '../ResidentRequestScreen/ResidentRequestScreen.dart';
-import 'Provider/ResidentPropertyDetailsProvider.dart';
+import 'provider/residentPropertyDetailsProvider.dart';
 
 class Apartmentscreen extends ConsumerStatefulWidget {
   final bool isShowBackButton;

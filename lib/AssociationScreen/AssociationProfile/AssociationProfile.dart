@@ -859,6 +859,8 @@ import 'package:svg_flutter/svg.dart';
 import '../../Core/AuthService/AuthServiceProvider.dart';
 import '../../Core/Utils/showMessage.dart';
 import '../AssociationCalender/AssociationCalender.dart';
+import '../InventoryRequestsScreen/InventoryRequestsScreen.dart';
+import '../SocietyReportsAnalyticsScreen/SocietyReportsAnalyticsScreen.dart';
 import 'AssociationCaretakersScreen.dart';
 
 class AssociationProfile extends ConsumerStatefulWidget {
@@ -965,8 +967,13 @@ class _AssociationProfileState extends ConsumerState<AssociationProfile> {
                           ),
                         ),
                         SizedBox(height: 8.h),
-                        Text(
-                          data.data?.name ?? "MD Sajiv",
+                        Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 16.w),
+                          child: Text(
+                          data.data?.name ?? "",
+                          textAlign: TextAlign.center,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
                           style: GoogleFonts.outfit(
                             fontSize: 20.sp,
                             fontWeight: FontWeight.w700,
@@ -974,15 +981,22 @@ class _AssociationProfileState extends ConsumerState<AssociationProfile> {
                             letterSpacing: -0.2,
                           ),
                         ),
+                        ),
                         SizedBox(height: 2.h),
-                        Text(
-                          data.data?.email ?? "sajiv@gmail.com",
+                        Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 16.w),
+                          child: Text(
+                          data.data?.email ?? "",
+                          textAlign: TextAlign.center,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: GoogleFonts.outfit(
                             fontSize: 15.sp,
                             fontWeight: FontWeight.w500,
                             color: const Color.fromRGBO(0, 0, 0, 0.75),
                             letterSpacing: -0.2,
                           ),
+                        ),
                         ),
                         SizedBox(height: 8.h),
                         Container(
@@ -1085,7 +1099,9 @@ class _AssociationProfileState extends ConsumerState<AssociationProfile> {
                               ),
                             ),
                             SizedBox(width: 12.w),
-                            Column(
+                            // Lamba society naam card se bahar na jaaye
+                            Expanded(
+                              child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
@@ -1098,6 +1114,8 @@ class _AssociationProfileState extends ConsumerState<AssociationProfile> {
                                 ),
                                 Text(
                                   data.data?.activeComplex?.name ?? "",
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
                                   style: GoogleFonts.outfit(
                                     fontSize: 18.sp,
                                     fontWeight: FontWeight.w600,
@@ -1106,6 +1124,7 @@ class _AssociationProfileState extends ConsumerState<AssociationProfile> {
                                   ),
                                 ),
                               ],
+                            ),
                             ),
                           ],
                         ),
@@ -1139,10 +1158,10 @@ class _AssociationProfileState extends ConsumerState<AssociationProfile> {
                             Expanded(
                               child: _associationInfoItem(
                                 title: "Blocks",
-                                value:
-                                    data.data?.activeComplex?.totalBlocks
-                                        .toString() ??
-                                    "0",
+                                // Blocks set na hon to khaali / "null" nahi, "-"
+                                value: (data.data?.activeComplex?.totalBlocks ?? 0) > 0
+                                    ? data.data!.activeComplex!.totalBlocks.toString()
+                                    : "-",
                               ),
                             ),
                           ],
@@ -1223,6 +1242,37 @@ class _AssociationProfileState extends ConsumerState<AssociationProfile> {
                               context,
                               CupertinoPageRoute(
                                 builder: (context) => InspectionReportScreen(),
+                              ),
+                            );
+                          },
+                        ),
+                        Divider(color: Color.fromRGBO(42, 41, 51, 0.6)),
+                        _accountSettingTab(
+                          image: "assets/SvgImage/audit.svg",
+                          name: "Reports & Analytics",
+                          title:
+                              "Society report (PDF): health score, dues, vendors",
+                          callback: () {
+                            Navigator.push(
+                              context,
+                              CupertinoPageRoute(
+                                builder: (context) =>
+                                    const SocietyReportsAnalyticsScreen(),
+                              ),
+                            );
+                          },
+                        ),
+                        Divider(color: Color.fromRGBO(42, 41, 51, 0.6)),
+                        _accountSettingTab(
+                          image: "assets/SvgImage/audit.svg",
+                          name: "Inventory Requests",
+                          title: "Items requested by guards & caretakers",
+                          callback: () {
+                            Navigator.push(
+                              context,
+                              CupertinoPageRoute(
+                                builder: (context) =>
+                                    const InventoryRequestsScreen(),
                               ),
                             );
                           },
@@ -1383,6 +1433,7 @@ class _AssociationProfileState extends ConsumerState<AssociationProfile> {
       child: Row(
         children: [
           Expanded(
+            flex: 2,
             child: Container(
               padding: EdgeInsets.symmetric(horizontal: 16.w),
               decoration: BoxDecoration(
@@ -1406,7 +1457,10 @@ class _AssociationProfileState extends ConsumerState<AssociationProfile> {
               ),
             ),
           ),
-          Container(
+          // Lamba value (naam / email) title ko "Full N..." na bana de - dono ko jagah milti hai
+          Flexible(
+            flex: 3,
+            child: Container(
             height: double.infinity,
             padding: EdgeInsets.symmetric(horizontal: 16.w),
             decoration: BoxDecoration(
@@ -1429,6 +1483,7 @@ class _AssociationProfileState extends ConsumerState<AssociationProfile> {
                 letterSpacing: -0.2,
               ),
             ),
+          ),
           ),
         ],
       ),
@@ -1512,7 +1567,7 @@ class _AssociationProfileState extends ConsumerState<AssociationProfile> {
         SizedBox(height: 4.h),
         Text(
           value,
-          maxLines: 1,
+          maxLines: 2, // "Association Head" poora dikhe
           overflow: TextOverflow.ellipsis,
           style: GoogleFonts.outfit(
             fontSize: 15.sp,

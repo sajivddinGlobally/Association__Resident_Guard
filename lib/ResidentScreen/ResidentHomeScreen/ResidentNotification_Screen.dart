@@ -11,6 +11,7 @@ import 'package:property_association_or_resident/Core/data/model/ResponseModel/G
 import 'package:property_association_or_resident/ResidentScreen/ResidentHomeScreen/provider/residentDashboardProvider.dart';
 
 import '../../AssociationScreen/AssociationNotification/provider/getNotificationProvider.dart';
+import 'package:property_association_or_resident/Core/widgets/themedNotificationCard.dart';
 
 class ResidentnotificationScreen extends ConsumerStatefulWidget {
   const ResidentnotificationScreen({super.key});
@@ -279,9 +280,7 @@ class _ResidentnotificationScreenState
                             fontWeight: isSelected
                                 ? FontWeight.w700
                                 : FontWeight.w500,
-                            color: isSelected
-                                ? Colors.white
-                                : const Color(0xff101C16),
+                            color: NotifTheme.chipText(isSelected),
                             letterSpacing: -0.2,
                           ),
                         ),
@@ -413,7 +412,7 @@ class _ResidentnotificationScreenState
                         Icon(
                           Icons.error_outline,
                           size: 40.sp,
-                          color: Colors.red,
+                          color: NotifTheme.gold,
                         ),
                         SizedBox(height: 10.h),
                         Text(
@@ -459,127 +458,20 @@ class _ResidentnotificationScreenState
   }
 
   Widget _buildNotificationCard(notif_model.Notification item) {
+    // App theme card (cream / gold / black)
     final bool isUnread =
         (item.isRead != true) &&
         !_readRequestedIds.contains(item.id?.toString());
+    final tag = (item.tag ?? '').trim();
 
-    return GestureDetector(
+    return ThemedNotificationCard(
+      title: item.title ?? "",
+      message: item.message ?? "",
+      time: item.time ?? "",
+      tag: tag.isEmpty ? "General" : tag,
+      icon: _getNotificationIcon(item.iconType),
+      unread: isUnread,
       onTap: () => _onNotificationTap(item),
-      child: Container(
-        width: double.infinity,
-        padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 14.h),
-        margin: EdgeInsets.only(bottom: 16.h),
-        decoration: BoxDecoration(
-          color: isUnread ? const Color(0xFFFBF8E6) : Colors.transparent,
-          border: Border.all(
-            color: isUnread ? const Color(0xff101010) : const Color(0xFFE5DEBA),
-            width: 1.2,
-          ),
-          borderRadius: BorderRadius.circular(8.r),
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            Container(
-              width: 46.w,
-              height: 46.h,
-              decoration: BoxDecoration(
-                color: isUnread ? const Color(0xFF101C16) : Colors.transparent,
-                border: Border.all(color: const Color(0xff101010), width: 1.2),
-                borderRadius: BorderRadius.circular(6.r),
-              ),
-              child: Center(
-                child: Icon(
-                  _getNotificationIcon(item.iconType),
-                  color: isUnread ? Colors.white : AppColors.heading,
-                  size: 22.sp,
-                ),
-              ),
-            ),
-            SizedBox(width: 14.w),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      if (isUnread) ...[
-                        Container(
-                          width: 7.w,
-                          height: 7.w,
-                          margin: EdgeInsets.only(right: 6.w, top: 5.h),
-                          decoration: const BoxDecoration(
-                            color: Color(0xffD5A52C),
-                            shape: BoxShape.circle,
-                          ),
-                        ),
-                      ],
-                      Expanded(
-                        child: Text(
-                          item.title ?? "",
-                          // maxLines: 1,
-                          // overflow: TextOverflow.ellipsis,
-                          style: GoogleFonts.outfit(
-                            fontSize: 17.sp,
-                            fontWeight: isUnread
-                                ? FontWeight.w700
-                                : FontWeight.w600,
-                            color: AppColors.heading,
-                            letterSpacing: -0.2,
-                          ),
-                        ),
-                      ),
-                      SizedBox(width: 8.w),
-                      Text(
-                        item.time ?? "",
-                        style: GoogleFonts.outfit(
-                          fontSize: 13.sp,
-                          fontWeight: FontWeight.w500,
-                          color: const Color.fromRGBO(42, 41, 51, 0.75),
-                        ),
-                      ),
-                    ],
-                  ),
-                  SizedBox(height: 5.h),
-                  Text(
-                    item.message ?? "",
-                    // maxLines: 2,
-                    // overflow: TextOverflow.ellipsis,
-                    style: GoogleFonts.outfit(
-                      fontSize: 14.sp,
-                      fontWeight: FontWeight.w500,
-                      color: const Color.fromRGBO(0, 0, 0, 0.75),
-                      letterSpacing: -0.2,
-                    ),
-                  ),
-                  SizedBox(height: 8.h),
-                  Container(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 14.w,
-                      vertical: 4.h,
-                    ),
-                    decoration: BoxDecoration(
-                      border: Border.all(color: const Color(0xff101010)),
-                      borderRadius: BorderRadius.circular(25.r),
-                    ),
-                    child: Text(
-                      item.tag ?? "General",
-                      style: GoogleFonts.outfit(
-                        fontSize: 13.sp,
-                        fontWeight: FontWeight.w600,
-                        color: const Color(0xff101010),
-                        letterSpacing: -0.2,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

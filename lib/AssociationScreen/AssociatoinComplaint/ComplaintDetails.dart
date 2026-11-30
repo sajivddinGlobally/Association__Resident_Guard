@@ -4512,7 +4512,7 @@ import 'package:property_association_or_resident/Core/Constant/appColor.dart';
 import 'package:property_association_or_resident/Core/Utils/showMessage.dart';
 import 'package:property_association_or_resident/Core/data/model/ResponseModel/getComplaintDetailsResModel.dart';
 
-import 'Provider/getComplaintProvider.dart';
+import 'provider/getComplaintProvider.dart';
 import 'provider/getComplaintDetailsProvider.dart';
 // Society complaint: Manage Complaint (vendor assign + status) - Service Request wala panel hi
 import 'package:property_association_or_resident/AssociationScreen/AssociationServiceRequest/SrActionsPanel.dart';

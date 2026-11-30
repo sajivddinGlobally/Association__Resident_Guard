@@ -7,6 +7,7 @@ import 'package:property_association_or_resident/AssociationScreen/AssociationNo
 import 'package:property_association_or_resident/Core/Constant/appColor.dart';
 import 'package:property_association_or_resident/Core/data/model/ResponseModel/GetNotificaionListModel.dart'
     as notif_model;
+import 'package:property_association_or_resident/Core/widgets/themedNotificationCard.dart';
 
 class GuardNotificationScreen extends ConsumerStatefulWidget {
   const GuardNotificationScreen({super.key});
@@ -202,9 +203,7 @@ class _GuardNotificationScreenState
                             fontWeight: isSelected
                                 ? FontWeight.w700
                                 : FontWeight.w500,
-                            color: isSelected
-                                ? Colors.white
-                                : const Color(0xff101C16),
+                            color: NotifTheme.chipText(isSelected),
                             letterSpacing: -0.2,
                           ),
                         ),
@@ -335,7 +334,7 @@ class _GuardNotificationScreenState
                         Icon(
                           Icons.error_outline,
                           size: 40.sp,
-                          color: Colors.red,
+                          color: NotifTheme.gold,
                         ),
                         SizedBox(height: 10.h),
                         Text(
@@ -381,129 +380,17 @@ class _GuardNotificationScreenState
   }
 
   Widget _buildNotificationCard(notif_model.Notification item) {
+    // App theme card (cream / gold / black)
     final bool isUnread = item.isRead != true;
+    final tag = (item.tag ?? '').trim();
 
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 14.h),
-      margin: EdgeInsets.only(bottom: 14.h),
-      decoration: BoxDecoration(
-        color: isUnread ? const Color(0xFFF9F6EA) : Colors.transparent,
-        border: Border.all(
-          color: isUnread ? const Color(0xFF101010) : const Color(0xFFE5DEBA),
-          width: 1.2,
-        ),
-        borderRadius: BorderRadius.circular(10.r),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: 44.w,
-            height: 44.h,
-            decoration: BoxDecoration(
-              color: isUnread ? const Color(0xFF101C16) : Colors.transparent,
-              border: Border.all(color: const Color(0xff101010), width: 1.2),
-              borderRadius: BorderRadius.circular(8.r),
-            ),
-            child: Center(
-              child: Icon(
-                _getNotificationIcon(item.iconType),
-                color: isUnread ? Colors.white : AppColors.heading,
-                size: 22.sp,
-              ),
-            ),
-          ),
-          SizedBox(width: 12.w),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: Row(
-                        children: [
-                          if (isUnread) ...[
-                            Container(
-                              width: 7.w,
-                              height: 7.w,
-                              margin: EdgeInsets.only(right: 6.w),
-                              decoration: const BoxDecoration(
-                                color: Color(0xffD5A52C),
-                                shape: BoxShape.circle,
-                              ),
-                            ),
-                          ],
-                          Expanded(
-                            child: Text(
-                              item.title ?? "",
-                              // maxLines: 1,
-                              // overflow: TextOverflow.ellipsis,
-                              style: GoogleFonts.outfit(
-                                fontSize: 16.sp,
-                                fontWeight: isUnread
-                                    ? FontWeight.w700
-                                    : FontWeight.w600,
-                                color: AppColors.heading,
-                                letterSpacing: -0.2,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    SizedBox(width: 8.w),
-                    Text(
-                      item.timeAgo ?? item.time ?? "",
-                      style: GoogleFonts.outfit(
-                        fontSize: 12.sp,
-                        fontWeight: FontWeight.w500,
-                        color: const Color.fromRGBO(42, 41, 51, 0.75),
-                      ),
-                    ),
-                  ],
-                ),
-                SizedBox(height: 5.h),
-                Text(
-                  item.message ?? "",
-                  // maxLines: 2,
-                  // overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.outfit(
-                    fontSize: 14.sp,
-                    fontWeight: FontWeight.w400,
-                    color: const Color.fromRGBO(0, 0, 0, 0.75),
-                    letterSpacing: -0.2,
-                  ),
-                ),
-                SizedBox(height: 8.h),
-                Container(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: 12.w,
-                    vertical: 3.h,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Colors.transparent,
-                    border: Border.all(color: const Color(0xff101010)),
-                    borderRadius: BorderRadius.circular(25.r),
-                  ),
-                  child: Text(
-                    item.tag ?? "General",
-                    style: GoogleFonts.outfit(
-                      fontSize: 12.sp,
-                      fontWeight: FontWeight.w600,
-                      color: const Color(0xff101010),
-                      letterSpacing: -0.2,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
+    return ThemedNotificationCard(
+      title: item.title ?? "",
+      message: item.message ?? "",
+      time: item.timeAgo ?? item.time ?? "",
+      tag: tag.isEmpty ? "General" : tag,
+      icon: _getNotificationIcon(item.iconType),
+      unread: isUnread,
     );
   }
 }

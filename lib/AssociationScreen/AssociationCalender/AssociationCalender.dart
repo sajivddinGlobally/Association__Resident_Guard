@@ -48,7 +48,8 @@ class _AssociationcalenderState extends ConsumerState<Associationcalender> {
     DateTime? date = await showDatePicker(
       context: context,
       initialDate: selectedDate ?? DateTime.now(),
-      firstDate: DateTime(2000),
+      // Event aaj ya aage ki date ka hi ho sakta hai
+      firstDate: DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day),
       lastDate: DateTime(2100),
     );
 
@@ -163,8 +164,24 @@ class _AssociationcalenderState extends ConsumerState<Associationcalender> {
       return;
     }
 
-    if (selectedTime2 == null) {
-      showErrorSnackBar("Please select end time");
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final eventDay = DateTime(selectedDate!.year, selectedDate!.month, selectedDate!.day);
+    if (eventDay.isBefore(today)) {
+      showErrorSnackBar("Event date cannot be a past date");
+      return;
+    }
+
+    final startMinutes = selectedTime1!.hour * 60 + selectedTime1!.minute;
+    if (eventDay == today && startMinutes < now.hour * 60 + now.minute) {
+      showErrorSnackBar("Event start time has already passed for today");
+      return;
+    }
+
+    // End Time optional - di ho to Start Time ke baad honi chahiye
+    if (selectedTime2 != null &&
+        selectedTime2!.hour * 60 + selectedTime2!.minute <= startMinutes) {
+      showErrorSnackBar("End time must be after the start time");
       return;
     }
 
@@ -172,8 +189,9 @@ class _AssociationcalenderState extends ConsumerState<Associationcalender> {
         "${selectedDate!.year}-${selectedDate!.month.toString().padLeft(2, '0')}-${selectedDate!.day.toString().padLeft(2, '0')}";
     final formattedVisitTime =
         "${selectedTime1!.hour.toString().padLeft(2, '0')}:${selectedTime1!.minute.toString().padLeft(2, '0')}";
-    final formattedEndTime =
-        "${selectedTime2!.hour.toString().padLeft(2, '0')}:${selectedTime2!.minute.toString().padLeft(2, '0')}";
+    final formattedEndTime = selectedTime2 == null
+        ? ""
+        : "${selectedTime2!.hour.toString().padLeft(2, '0')}:${selectedTime2!.minute.toString().padLeft(2, '0')}";
     final eventType = eventTypes[selectedEventType];
     final eventFor = eventForList[selectedSummary];
 
@@ -548,7 +566,7 @@ class _AssociationcalenderState extends ConsumerState<Associationcalender> {
                       children: [
                         Expanded(
                           child: buildField(
-                            title: "End Time",
+                            title: "End Time (Optional)",
                             value: timeText2,
                             icon: Icons.access_time_outlined,
                             onTap: selectTime2,

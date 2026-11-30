@@ -9,7 +9,7 @@ import 'package:property_association_or_resident/Core/Constant/appColor.dart';
 import 'package:property_association_or_resident/Core/Utils/showMessage.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import 'Provider/emergencyContactProvider.dart';
+import 'provider/emergencyContactProvider.dart';
 
 class EmergencyContactscreen extends ConsumerStatefulWidget {
   const EmergencyContactscreen({super.key});

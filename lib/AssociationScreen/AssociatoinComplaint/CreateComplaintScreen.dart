@@ -9,7 +9,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:property_association_or_resident/AssociationScreen/AssociationProperty/Provider/getPropeertyUnitListProvider.dart';
-import 'package:property_association_or_resident/AssociationScreen/AssociatoinComplaint/Provider/getComplaintProvider.dart';
+import 'package:property_association_or_resident/AssociationScreen/AssociatoinComplaint/provider/getComplaintProvider.dart';
 import 'package:property_association_or_resident/Core/AuthService/AuthServiceProvider.dart';
 import 'package:property_association_or_resident/Core/Constant/appColor.dart';
 import 'package:property_association_or_resident/Core/Utils/showMessage.dart';

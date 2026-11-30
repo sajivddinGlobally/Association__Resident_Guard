@@ -7,10 +7,12 @@ import 'package:property_association_or_resident/Core/Constant/appColor.dart';
 import 'package:property_association_or_resident/Core/Utils/showMessage.dart';
 import 'package:property_association_or_resident/ResidentScreen/Model/ResidentMmcStatusResModel.dart';
 import 'package:property_association_or_resident/ResidentScreen/ResidentMmcStatusScreen/MaintenanceActivitiesScreen.dart';
+import 'package:property_association_or_resident/ResidentScreen/ResidentHomeScreen/provider/residentDashboardProvider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import 'Provider/ResidentMmcStatusProvider.dart';
+import 'provider/residentMmcStatusProvider.dart';
+import 'MmcOnlinePaymentSheet.dart';
 
 class MmcStatusscreen extends ConsumerStatefulWidget {
   const MmcStatusscreen({super.key});
@@ -77,6 +79,8 @@ class _MmcStatusscreenState extends ConsumerState<MmcStatusscreen> {
           final isCurrentMonthPaid =
               currentStatusVal.contains("paid") &&
               !currentStatusVal.contains("unpaid");
+          // Backend bill na hone par status "No Bill Yet" bhejta hai
+          final hasNoBill = currentStatusVal.contains("no bill");
 
           final pendingSummary = data.data.pendingDuesSummary;
           final hasPendingDues =
@@ -101,14 +105,16 @@ class _MmcStatusscreenState extends ConsumerState<MmcStatusscreen> {
                 children: [
                   SizedBox(height: 16.h),
 
-                  // 1. Dynamic Status Banner
-                  _buildStatusBanner(
-                    isCurrentMonthPaid: isCurrentMonthPaid,
-                    hasPendingDues: hasPendingDues,
-                    monthName: data.data.currentMonth.month.value,
-                    pendingSummary: pendingSummary,
-                  ),
-                  SizedBox(height: 18.h),
+                  // 1. Upar wala status banner hataya (client ke kehne par) - status card aur
+                  //    Pending Dues list mein hi saaf dikhta hai. Bina bill ke bhi "November due"
+                  //    likh deta tha jo galat tha.
+                  // _buildStatusBanner(
+                  //   isCurrentMonthPaid: isCurrentMonthPaid,
+                  //   hasPendingDues: hasPendingDues,
+                  //   monthName: data.data.currentMonth.month.value,
+                  //   pendingSummary: pendingSummary,
+                  // ),
+                  // SizedBox(height: 18.h),
 
                   // // 2. Outstanding & Arrears Summary Card (if there are dues or total_outstanding info)
                   // if (hasPendingDues || totalOutstanding != null) ...[
@@ -171,10 +177,14 @@ class _MmcStatusscreenState extends ConsumerState<MmcStatusscreen> {
                     ],
                   ),
                   SizedBox(height: 12.h),
-                  _buildCurrentMonthCard(
-                    data: data,
-                    isPaid: isCurrentMonthPaid,
-                  ),
+                  // Association ne abhi koi MMC bill nahi banaya -> khaali (₹0 / Pending) card nahi, saaf message
+                  if (hasNoBill)
+                    _buildNoBillCard()
+                  else
+                    _buildCurrentMonthCard(
+                      data: data,
+                      isPaid: isCurrentMonthPaid,
+                    ),
 
                   SizedBox(height: 18.h),
 
@@ -520,6 +530,56 @@ class _MmcStatusscreenState extends ConsumerState<MmcStatusscreen> {
                 ),
               ),
             ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  // --- Bill abhi bana hi nahi ---
+  Widget _buildNoBillCard() {
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.symmetric(horizontal: 18.w, vertical: 26.h),
+      decoration: BoxDecoration(
+        color: AppColors.scaffoldBg,
+        border: Border.all(color: AppColors.heading, width: 1.w),
+        borderRadius: BorderRadius.circular(10.r),
+      ),
+      child: Column(
+        children: [
+          Container(
+            width: 52.w,
+            height: 52.w,
+            decoration: BoxDecoration(
+              color: const Color.fromRGBO(184, 134, 11, 0.15),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              Icons.receipt_long_outlined,
+              size: 26.sp,
+              color: const Color(0xffB8860B),
+            ),
+          ),
+          SizedBox(height: 14.h),
+          Text(
+            "No MMC bill yet",
+            textAlign: TextAlign.center,
+            style: GoogleFonts.outfit(
+              fontSize: 17.sp,
+              fontWeight: FontWeight.w600,
+              color: AppColors.heading,
+            ),
+          ),
+          SizedBox(height: 6.h),
+          Text(
+            "Your society has not raised a maintenance bill for your flat yet. It will show here as soon as the association creates it.",
+            textAlign: TextAlign.center,
+            style: GoogleFonts.outfit(
+              fontSize: 14.sp,
+              color: const Color.fromRGBO(16, 28, 22, 0.6),
+              height: 1.4,
+            ),
           ),
         ],
       ),
@@ -937,6 +997,9 @@ class _MmcStatusscreenState extends ConsumerState<MmcStatusscreen> {
     required PendingDuesSummary pendingSummary,
     required ResidentMmcStatusResModel data,
   }) {
+    final payOnline = data.data.actions.payOnline;
+    final canPayOnline = payOnline != null && payOnline.isAvailable;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -1005,80 +1068,118 @@ class _MmcStatusscreenState extends ConsumerState<MmcStatusscreen> {
                   width: 1.w,
                 ),
               ),
-              child: Row(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Container(
-                    width: 40.w,
-                    height: 40.w,
-                    decoration: BoxDecoration(
-                      color: badgeColor.withOpacity(0.15),
-                      borderRadius: BorderRadius.circular(8.r),
-                    ),
-                    child: Icon(
-                      Icons.warning_amber_rounded,
-                      size: 20.sp,
-                      color: badgeColor,
-                    ),
-                  ),
-                  SizedBox(width: 12.w),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          item.month,
-                          style: GoogleFonts.outfit(
-                            fontSize: 16.sp,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.heading,
-                          ),
-                        ),
-                        SizedBox(height: 2.h),
-                        Text(
-                          item.dueDate.isNotEmpty
-                              ? "Due: ${item.dueDate}"
-                              : "Overdue",
-                          style: GoogleFonts.outfit(
-                            fontSize: 13.sp,
-                            color: const Color(0xFFEF4444),
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
+                  Row(
                     children: [
-                      Text(
-                        item.amountDisplay,
-                        style: GoogleFonts.outfit(
-                          fontSize: 16.sp,
-                          fontWeight: FontWeight.w700,
-                          color: const Color(0xffB8860B),
-                        ),
-                      ),
-                      SizedBox(height: 4.h),
                       Container(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 10.w,
-                          vertical: 2.h,
-                        ),
+                        width: 40.w,
+                        height: 40.w,
                         decoration: BoxDecoration(
                           color: badgeColor.withOpacity(0.15),
-                          borderRadius: BorderRadius.circular(20.r),
+                          borderRadius: BorderRadius.circular(8.r),
                         ),
-                        child: Text(
-                          item.status,
-                          style: GoogleFonts.outfit(
-                            fontSize: 12.sp,
-                            fontWeight: FontWeight.w600,
-                            color: badgeColor,
+                        child: Icon(
+                          Icons.warning_amber_rounded,
+                          size: 20.sp,
+                          color: badgeColor,
+                        ),
+                      ),
+                      SizedBox(width: 12.w),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              item.month,
+                              style: GoogleFonts.outfit(
+                                fontSize: 16.sp,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.heading,
+                              ),
+                            ),
+                            SizedBox(height: 2.h),
+                            Text(
+                              item.dueDate.isNotEmpty
+                                  ? "Due: ${item.dueDate}"
+                                  : "Overdue",
+                              style: GoogleFonts.outfit(
+                                fontSize: 13.sp,
+                                // Status ka rang: Outstanding = peela, Overdue = laal (pehle hamesha laal)
+                                color: badgeColor,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          Text(
+                            item.amountDisplay,
+                            style: GoogleFonts.outfit(
+                              fontSize: 16.sp,
+                              fontWeight: FontWeight.w700,
+                              color: const Color(0xffB8860B),
+                            ),
                           ),
-                        ),
+                          SizedBox(height: 4.h),
+                          Container(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 10.w,
+                              vertical: 2.h,
+                            ),
+                            decoration: BoxDecoration(
+                              color: badgeColor.withOpacity(0.15),
+                              borderRadius: BorderRadius.circular(20.r),
+                            ),
+                            child: Text(
+                              item.status,
+                              style: GoogleFonts.outfit(
+                                fontSize: 12.sp,
+                                fontWeight: FontWeight.w600,
+                                color: badgeColor,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ],
                   ),
+                  // Naya: Online Pay (Razorpay) - sirf jab server pay_online bhejta hai
+                  if (canPayOnline && item.id > 0 && item.amount > 0) ...[
+                    SizedBox(height: 12.h),
+                    SizedBox(
+                      height: 42.h,
+                      child: ElevatedButton.icon(
+                        onPressed: () => _openOnlinePayment(item, payOnline),
+                        icon: Icon(
+                          Icons.payment_rounded,
+                          size: 18.sp,
+                          color: Colors.white,
+                        ),
+                        label: Text(
+                          (payOnline?.label ?? "").isNotEmpty
+                              ? payOnline!.label
+                              : "Pay Now",
+                          style: GoogleFonts.outfit(
+                            fontSize: 15.sp,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.white,
+                          ),
+                        ),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFF101C16),
+                          elevation: 0,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8.r),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ],
               ),
             );
@@ -1086,6 +1187,18 @@ class _MmcStatusscreenState extends ConsumerState<MmcStatusscreen> {
         ),
       ],
     );
+  }
+
+  /// Online payment sheet kholo; band hone par MMC + Home dashboard data dobara lao
+  /// (server par bill, owner due, receipts sab update ho chuke hote hain)
+  Future<void> _openOnlinePayment(
+    PendingMonthItem item,
+    PayOnline? payOnline,
+  ) async {
+    await showMmcOnlinePaymentSheet(context, bill: item, config: payOnline);
+    if (!mounted) return;
+    ref.invalidate(residentMmcStatusProvider);
+    ref.invalidate(residentDashboardProvider);
   }
 
   // --- Main Action Buttons (Pay Maintenance & History) ---

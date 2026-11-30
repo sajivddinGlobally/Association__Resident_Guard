@@ -8,7 +8,7 @@ import 'package:property_association_or_resident/Core/Constant/appColor.dart';
 import 'package:property_association_or_resident/Core/Utils/showMessage.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import 'Provider/ResidentCommunityContactProvider.dart';
+import 'provider/residentCommunityContactProvider.dart';
 
 class Communitycontactsscreen extends ConsumerStatefulWidget {
   const Communitycontactsscreen({super.key});
