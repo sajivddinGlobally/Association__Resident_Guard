@@ -1874,7 +1874,7 @@ class _AssociationPropertyUnitDetailsState
     final unitNumberC = TextEditingController(
       text: _editText(form["unit_number"]),
     );
-    final locationC = TextEditingController(text: _editText(form["location"]));
+    // locationC hataya - location field ab form mein nahi
     final floorC = TextEditingController(text: _editText(form["floor"]));
     final areaC = TextEditingController(text: _editText(form["area"]));
     final bedroomsC = TextEditingController(text: _editText(form["bedrooms"]));
@@ -2014,11 +2014,7 @@ class _AssociationPropertyUnitDetailsState
                         ),
                       ),
                       SizedBox(height: 12.h),
-                      _editField(
-                        "LOCATION",
-                        locationC,
-                        "e.g. Tower 1, near Gate 2",
-                      ),
+                      // Location field hataya - flat ka location complex ka address hi hai
                       _editField("FLOOR", floorC, "e.g. 1st Floor"),
                       _editField("AREA", areaC, "e.g. 1,200 sq ft"),
                       _editField("BEDROOMS", bedroomsC, "e.g. 2 BHK"),
@@ -2146,7 +2142,7 @@ class _AssociationPropertyUnitDetailsState
                                             "unit_number": unitNumberC.text
                                                 .trim(),
                                             "block": selectedBlock,
-                                            "location": locationC.text.trim(),
+                                            // "location" nahi bhejte -> purana value waisa hi rehta hai
                                             "floor": floorC.text.trim(),
                                             "area": areaC.text.trim(),
                                             "bedrooms": bedroomsC.text.trim(),

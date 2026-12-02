@@ -25,6 +25,9 @@ class _AssociationAddAnnouncementScreenState
 
   bool _isLoading = false;
 
+  // Priority: pehle hamesha "high" jaata tha (koi option nahi). Ab user chunta hai, default Normal.
+  String _priority = "normal";
+
   // ===========================================================================
   // COMMENTED OUT FIELDS / STATE (UI me sirf Title aur Message show karna hai)
   // In fields ki default values API payload me pass ki gayi hain.
@@ -68,10 +71,10 @@ class _AssociationAddAnnouncementScreenState
         // "target_audience": "residents"
         // "pinned": true
         // -------------------------------------------------------------
-        type: "maintenance",
-        priority: "high",
+        type: "general",
+        priority: _priority,
         targetAudience: "residents",
-        pinned: true,
+        pinned: false,
       );
 
       if (response.status == true) {
@@ -382,6 +385,22 @@ class _AssociationAddAnnouncementScreenState
                   ),
                 ),
 
+                SizedBox(height: 20.h),
+
+                // =====================================================================
+                // 3. PRIORITY (Normal / High / Urgent)
+                // =====================================================================
+                _fieldLabel("PRIORITY"),
+                Wrap(
+                  spacing: 10.w,
+                  runSpacing: 8.h,
+                  children: [
+                    _priorityChip("normal", "Normal", const Color(0xFF101C16)),
+                    _priorityChip("high", "High", const Color(0xFFB8860B)),
+                    _priorityChip("urgent", "Urgent", const Color(0xFFDC2626)),
+                  ],
+                ),
+
                 SizedBox(height: 36.h),
 
                 // =====================================================================
@@ -499,6 +518,32 @@ class _AssociationAddAnnouncementScreenState
     );
   }
   */
+
+  Widget _priorityChip(String key, String label, Color color) {
+    final selected = _priority == key;
+    return GestureDetector(
+      onTap: _isLoading ? null : () => setState(() => _priority = key),
+      child: Container(
+        padding: EdgeInsets.symmetric(horizontal: 18.w, vertical: 9.h),
+        decoration: BoxDecoration(
+          color: selected ? color : Colors.white,
+          borderRadius: BorderRadius.circular(30.r),
+          border: Border.all(
+            color: selected ? color : const Color.fromRGBO(16, 28, 22, 0.3),
+            width: 1.2,
+          ),
+        ),
+        child: Text(
+          label,
+          style: GoogleFonts.outfit(
+            fontSize: 14.sp,
+            fontWeight: FontWeight.w600,
+            color: selected ? Colors.white : const Color(0xff101C16),
+          ),
+        ),
+      ),
+    );
+  }
 
   Widget _fieldLabel(String label) {
     return Padding(

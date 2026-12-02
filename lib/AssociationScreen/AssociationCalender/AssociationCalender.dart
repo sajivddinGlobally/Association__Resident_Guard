@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:property_association_or_resident/Core/AuthService/AuthServiceProvider.dart';
 import 'package:property_association_or_resident/Core/Constant/appColor.dart';
 import 'package:property_association_or_resident/Core/Utils/showMessage.dart';
+import 'package:property_association_or_resident/AssociationScreen/AssociationCalender/AssociationEventsListScreen.dart';
 
 class Associationcalender extends ConsumerStatefulWidget {
   const Associationcalender({super.key});
@@ -18,15 +19,17 @@ class _AssociationcalenderState extends ConsumerState<Associationcalender> {
   final TextEditingController eventNameController = TextEditingController();
   final TextEditingController locationController = TextEditingController();
   final TextEditingController descriptionController = TextEditingController();
+  // Organizer: society ki Association (server khud "<Society> Association" likhta hai)
   final TextEditingController organizedByController = TextEditingController(
-    text: "Residential/Commercial management team Committee",
+    text: "Association",
   );
 
   int selectedEventType = 0;
   final List<String> eventTypes = ["meeting", "maintenance", "community"];
 
   int selectedSummary = 0;
-  final List<String> eventForList = ["residents", "committee", "all"];
+  // "committee" hataya - society mein alag committee group nahi hai
+  final List<String> eventForList = ["residents", "all"];
 
   DateTime? selectedDate;
   TimeOfDay? selectedTime1;
@@ -140,9 +143,8 @@ class _AssociationcalenderState extends ConsumerState<Associationcalender> {
     final eventName = eventNameController.text.trim();
     final location = locationController.text.trim();
     final description = descriptionController.text.trim();
-    final organizedBy = organizedByController.text.trim().isNotEmpty
-        ? organizedByController.text.trim()
-        : "Residential/Commercial management team Committee";
+    // Khaali bhejne par server society ka naam + "Association" likhta hai
+    final organizedBy = "";
 
     if (eventName.isEmpty) {
       showErrorSnackBar("Please enter event name");
@@ -215,7 +217,13 @@ class _AssociationcalenderState extends ConsumerState<Associationcalender> {
 
       if (mounted) {
         showSuccessSnackBar("Event published successfully!");
-        Navigator.pop(context);
+        // Bana hua event list mein dikhao
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+            builder: (_) => const AssociationEventsListScreen(),
+          ),
+        );
       }
     } catch (e) {
       if (mounted) {
@@ -238,6 +246,35 @@ class _AssociationcalenderState extends ConsumerState<Associationcalender> {
         backgroundColor: AppColors.scaffoldBg,
         automaticallyImplyLeading: false,
         titleSpacing: 20.w,
+        actions: [
+          // Bane hue events / meetings ki list
+          Padding(
+            padding: EdgeInsets.only(right: 14.w),
+            child: GestureDetector(
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const AssociationEventsListScreen(),
+                ),
+              ),
+              child: Container(
+                width: 41.w,
+                height: 41.h,
+                decoration: BoxDecoration(
+                  border: Border.all(
+                    color: const Color.fromRGBO(16, 28, 22, 0.3),
+                  ),
+                  borderRadius: BorderRadius.circular(4.r),
+                ),
+                child: Icon(
+                  Icons.event_note_outlined,
+                  color: const Color(0xff101C16),
+                  size: 18.sp,
+                ),
+              ),
+            ),
+          ),
+        ],
         title: Align(
           alignment: Alignment.centerLeft,
           child: Row(
@@ -278,7 +315,7 @@ class _AssociationcalenderState extends ConsumerState<Associationcalender> {
                   ),
                   SizedBox(height: 2.h),
                   Text(
-                    "Association Calendar · Green Valley",
+                    "Association Calendar",
                     style: GoogleFonts.outfit(
                       fontSize: 14.sp,
                       fontWeight: FontWeight.w400,
@@ -953,9 +990,7 @@ class _AssociationcalenderState extends ConsumerState<Associationcalender> {
       children: [
         Expanded(child: _summaryCard(index: 0, title: "Residents")),
         SizedBox(width: 10.w),
-        Expanded(child: _summaryCard(index: 1, title: "Committee")),
-        SizedBox(width: 10.w),
-        Expanded(child: _summaryCard(index: 2, title: "All")),
+        Expanded(child: _summaryCard(index: 1, title: "All")),
       ],
     );
   }

@@ -1460,14 +1460,15 @@ class _AddresidentscreenState extends ConsumerState<Addresidentscreen> {
                         ],
                       ),
                       SizedBox(height: 16.h),
-                      fieldLabel("VEHICLE NUMBER"),
+                      fieldLabel("VEHICLE NUMBER (OPTIONAL)"),
+                      // Vehicle optional - jiske paas gaadi nahi wo bhi resident ban sake
                       customTextField(
                         controller: vehicleNumberController,
-                        hintText: "Enter Vehicle Number",
+                        hintText: "Enter Vehicle Number (if any)",
                         textCapitalization: TextCapitalization.characters,
                         validator: (value) {
-                          if ((value ?? "").trim().isEmpty) {
-                            return "Vehicle number cannot be empty";
+                          if ((value ?? "").trim().length > 100) {
+                            return "Vehicle number is too long";
                           }
                           return null;
                         },

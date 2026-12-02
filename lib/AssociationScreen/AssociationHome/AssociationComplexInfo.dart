@@ -273,17 +273,7 @@ class _AssociationComplexInfoState
                                 name: b.name ?? "Block",
                                 units:
                                     b.unitsText ?? "${b.totalUnits ?? 0} Units",
-                                onTap: () {
-                                  Navigator.push(
-                                    context,
-                                    CupertinoPageRoute(
-                                      builder: (context) =>
-                                          const AssociationProperty(
-                                            isShowBack: true,
-                                          ),
-                                    ),
-                                  );
-                                },
+                                // Block card par click nahi (har block wahi list kholta tha) - "View All" se poori list
                               );
                             }
                             final building = buildings[index];
@@ -291,17 +281,6 @@ class _AssociationComplexInfoState
                               block: building["block"]!,
                               name: building["name"]!,
                               units: building["units"]!,
-                              onTap: () {
-                                Navigator.push(
-                                  context,
-                                  CupertinoPageRoute(
-                                    builder: (context) =>
-                                        const AssociationProperty(
-                                          isShowBack: true,
-                                        ),
-                                  ),
-                                );
-                              },
                             );
                           },
                         );
@@ -932,12 +911,7 @@ class _AssociationComplexInfoState
                     ),
                   ),
                 ),
-                const Spacer(),
-                Icon(
-                  Icons.chevron_right,
-                  size: 20.sp,
-                  color: Color(0xFF2A2933),
-                ),
+                // Arrow hataya - card sirf jaankari hai (click nahi)
               ],
             ),
             const Spacer(),

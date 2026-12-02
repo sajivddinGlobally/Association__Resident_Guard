@@ -1128,19 +1128,10 @@ class _ServiiceRequestState extends ConsumerState<ServiiceRequest> {
                                 : item.status!.replaceAll('_', ' '))
                           : "Pending";
 
-                      final line2 =
-                          (item.flatNumber != null &&
-                              item.flatNumber!.isNotEmpty)
-                          ? "${item.flatNumber}${item.category != null && item.category!.isNotEmpty ? ' · ${item.category}' : ''}"
-                          : (item.subtitle ?? "");
+                      // Simple card: line 2 = flat number, line 3 = resident's description
+                      final line2 = (item.flatNumber ?? "").trim();
 
-                      final line3 =
-                          (item.ticketNumber != null &&
-                              item.ticketNumber!.isNotEmpty &&
-                              item.residentName != null &&
-                              item.residentName!.isNotEmpty)
-                          ? "${item.ticketNumber} · ${item.residentName}"
-                          : (item.ticketNumber ?? item.residentName ?? "");
+                      final line3 = (item.subtitle ?? "").trim();
 
                       return Padding(
                         padding: EdgeInsets.only(
@@ -1406,7 +1397,8 @@ class ComplaintItem extends StatelessWidget {
                     letterSpacing: -0.2,
                   ),
                 ),
-                SizedBox(height: 4.h),
+                if (subTite.isNotEmpty) SizedBox(height: 4.h),
+                if (subTite.isNotEmpty)
                 Text(
                   subTite,
                   maxLines: 1,
@@ -1418,7 +1410,8 @@ class ComplaintItem extends StatelessWidget {
                     color: const Color.fromRGBO(0, 0, 0, 0.75),
                   ),
                 ),
-                SizedBox(height: 4.h),
+                if (number.isNotEmpty) SizedBox(height: 4.h),
+                if (number.isNotEmpty)
                 Text(
                   number,
                   maxLines: 1,

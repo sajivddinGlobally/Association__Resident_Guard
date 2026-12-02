@@ -8281,24 +8281,11 @@ class _AssociationPropertyState extends ConsumerState<AssociationProperty> {
                       onChanged: (v) => setState(() => selectedBlock = v),
                     ),
                     SizedBox(height: 14.h),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: _buildUnitFormField(
-                            label: "LOCATION",
-                            hint: "e.g. Tower 1, near Gate 2",
-                            controller: locationController,
-                          ),
-                        ),
-                        SizedBox(width: 12.w),
-                        Expanded(
-                          child: _buildUnitFormField(
-                            label: "FLOOR",
-                            hint: "e.g. 1st Floor",
-                            controller: floorController,
-                          ),
-                        ),
-                      ],
+                    // Location field hataya - flat ka location complex ka address hi hai (backend bharta hai)
+                    _buildUnitFormField(
+                      label: "FLOOR",
+                      hint: "e.g. 1st Floor",
+                      controller: floorController,
                     ),
                     SizedBox(height: 14.h),
                     Row(
