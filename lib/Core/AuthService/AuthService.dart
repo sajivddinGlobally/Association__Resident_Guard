@@ -2213,6 +2213,39 @@ class AuthService {
     }
   }
 
+  /// MMC Collection (nayi screen): poori society ka hisaab + saare flats. Sirf padhna.
+  Future<Map<String, dynamic>> getMmcCollection({String? monthYear}) async {
+    if (dio == null) {
+      throw Exception("Dio client is not initialized in AuthService");
+    }
+    final res = await dio!.get(
+      "https://admin.ascentpms.care/api/v1/committee/charges/collection",
+      queryParameters: {
+        if (monthYear != null && monthYear.isNotEmpty) "month_year": monthYear,
+      },
+    );
+    final body = res.data;
+    if (body is Map && body["data"] is Map) {
+      return Map<String, dynamic>.from(body["data"] as Map);
+    }
+    throw Exception("Unable to load MMC collection");
+  }
+
+  /// MMC: ek flat ka poora hisaab (baaki mahine + payments + receipts). Sirf padhna.
+  Future<Map<String, dynamic>> getMmcUnitDetail({required int propertyId}) async {
+    if (dio == null) {
+      throw Exception("Dio client is not initialized in AuthService");
+    }
+    final res = await dio!.get(
+      "https://admin.ascentpms.care/api/v1/committee/charges/units/$propertyId",
+    );
+    final body = res.data;
+    if (body is Map && body["data"] is Map) {
+      return Map<String, dynamic>.from(body["data"] as Map);
+    }
+    throw Exception("Unable to load unit details");
+  }
+
   Future<dynamic> sendDefaulterReminder({required String id}) async {
     try {
       if (dio != null) {
