@@ -391,6 +391,9 @@ class _GuardNotificationScreenState
       tag: tag.isEmpty ? "General" : tag,
       icon: _getNotificationIcon(item.iconType),
       unread: isUnread,
+      // Emergency / high alert / announcement -> laal; asli emergency -> danger icon
+      urgent: NotifTheme.isUrgent(tag: item.tag, type: item.type, title: item.title, flag: item.isUrgent, overdue: item.isOverdue),
+      danger: NotifTheme.isEmergency(tag: item.tag, type: item.type, title: item.title, flag: item.isEmergency, overdue: item.isOverdue),
     );
   }
 }

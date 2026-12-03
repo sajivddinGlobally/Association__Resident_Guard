@@ -3428,6 +3428,34 @@ class AuthService {
     return Map<String, dynamic>.from(res.data as Map);
   }
 
+  /// Announcements padh liye -> unki notifications read. POST /notifications/read-announcements
+  Future<void> markAnnouncementNotificationsRead() async {
+    await dio!.post("$_base/notifications/read-announcements");
+  }
+
+  /// Guard ka shift time khud bharo. POST /committee/shifts {start_time, end_time, name?}
+  /// Response data: {id, name, start_time, end_time, timings}
+  Future<Map<String, dynamic>> createGuardShift({
+    required String startTime,
+    required String endTime,
+    String? name,
+  }) async {
+    final res = await dio!.post(
+      "$_base/committee/shifts",
+      data: {
+        "start_time": startTime,
+        "end_time": endTime,
+        if (name != null && name.trim().isNotEmpty) "name": name.trim(),
+      },
+    );
+    final body = Map<String, dynamic>.from(res.data as Map);
+    final data = body["data"];
+    if (body["status"] == true && data is Map) {
+      return Map<String, dynamic>.from(data);
+    }
+    throw Exception(body["message"]?.toString() ?? "Could not save the shift time");
+  }
+
   /// Association: guard edit. POST /committee/guards/{id}/update
   Future<Map<String, dynamic>> updateGuard({
     required String id,

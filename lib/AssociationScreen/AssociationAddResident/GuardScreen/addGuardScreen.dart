@@ -939,6 +939,7 @@ import 'package:property_association_or_resident/AssociationScreen/AssociationAd
 import 'package:property_association_or_resident/Core/AuthService/AuthServiceProvider.dart';
 import 'package:property_association_or_resident/Core/Constant/appColor.dart';
 import 'package:property_association_or_resident/Core/Utils/showMessage.dart';
+import 'package:property_association_or_resident/Core/widgets/customShiftSheet.dart';
 
 class AddGuardScreen extends ConsumerStatefulWidget {
   const AddGuardScreen({super.key});
@@ -1345,6 +1346,8 @@ class _AddGuardScreenState extends ConsumerState<AddGuardScreen> {
                       guardShiftState.when(
                         data: (data) {
                           return DropdownButtonFormField<String>(
+                            // naya custom shift bane to dropdown dobara bane (chuna hua dikhe)
+                            key: ValueKey("shift_${selectedShiftId ?? ''}"),
                             initialValue: selectedShiftId,
                             validator: (value) {
                               if (value == null || value.isEmpty) {
@@ -1407,7 +1410,7 @@ class _AddGuardScreenState extends ConsumerState<AddGuardScreen> {
                               ),
                             ),
                             selectedItemBuilder: (context) {
-                              return (data.shifts ?? []).map((shift) {
+                              return [...(data.shifts ?? []).map((shift) {
                                 final title =
                                     shift.timings != null &&
                                         shift.timings!.isNotEmpty
@@ -1424,9 +1427,9 @@ class _AddGuardScreenState extends ConsumerState<AddGuardScreen> {
                                     letterSpacing: -0.2,
                                   ),
                                 );
-                              }).toList();
+                              }), const Text("+ Custom time")];
                             },
-                            items: (data.shifts ?? []).map((shift) {
+                            items: [...(data.shifts ?? []).map((shift) {
                               final title =
                                   shift.timings != null &&
                                       shift.timings!.isNotEmpty
@@ -1446,8 +1449,42 @@ class _AddGuardScreenState extends ConsumerState<AddGuardScreen> {
                                   ),
                                 ),
                               );
-                            }).toList(),
-                            onChanged: (value) {
+                            }),
+                              // Apna time khud bharo (sirf Morning / Evening / Night nahi)
+                              DropdownMenuItem<String>(
+                                value: kCustomShiftValue,
+                                child: Text(
+                                  "+ Custom time (enter manually)",
+                                  style: GoogleFonts.outfit(
+                                    fontSize: 15.sp,
+                                    fontWeight: FontWeight.w600,
+                                    color: const Color(0xFFA57628),
+                                  ),
+                                ),
+                              ),
+                            ],
+                            onChanged: (value) async {
+                              if (value == kCustomShiftValue) {
+                                final prev = selectedShiftId;
+                                final shift = await showCustomShiftSheet(context, ref);
+                                if (!mounted) return;
+                                if (shift != null && shift["id"] != null) {
+                                  final id = shift["id"].toString();
+                                  ref.invalidate(getGuardShifirProvider);
+                                  setState(() {
+                                    selectedShiftId = id;
+                                    shiftIdController.text = id;
+                                  });
+                                  showSuccessSnackBar("Shift ${shift["timings"] ?? ""} added");
+                                } else {
+                                  // cancel -> pehle wala hi rahe
+                                  setState(() {
+                                    selectedShiftId = prev;
+                                    shiftIdController.text = prev ?? '';
+                                  });
+                                }
+                                return;
+                              }
                               setState(() {
                                 selectedShiftId = value;
                                 shiftIdController.text = value ?? '';

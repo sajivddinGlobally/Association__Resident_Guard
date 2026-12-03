@@ -519,6 +519,8 @@ class _ResidentCalendarScreenState
                         );
 
                         final upcomingEvents = eventsList.where((ev) {
+                          // Backend batata hai end time nikla ya nahi
+                          if (ev.isPast != null) return ev.isPast == false;
                           if (ev.dateRaw == null) return true;
                           final evDate = DateTime(
                             ev.dateRaw!.year,
@@ -529,6 +531,7 @@ class _ResidentCalendarScreenState
                         }).toList();
 
                         final pastEvents = eventsList.where((ev) {
+                          if (ev.isPast != null) return ev.isPast == true;
                           if (ev.dateRaw == null) return false;
                           final evDate = DateTime(
                             ev.dateRaw!.year,

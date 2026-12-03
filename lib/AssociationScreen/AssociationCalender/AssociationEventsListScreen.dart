@@ -106,12 +106,18 @@ class _AssociationEventsListScreenState
     }
   }
 
+  /// Event beet gaya? Backend "is_past" deta hai (end time nikal gaya to past - din khatam hone ka intezaar nahi).
+  /// Purana backend ho to pehle jaisa: sirf date se.
+  bool _isPast(Map<String, dynamic> e) {
+    final p = e['is_past'];
+    if (p is bool) return p;
+    if (p != null) return p.toString() == '1' || p.toString() == 'true';
+    final d = e['event_date']?.toString() ?? '';
+    return d.isNotEmpty && d.compareTo(_todayIso()) < 0;
+  }
+
   List<Map<String, dynamic>> get _upcoming {
-    final t = _todayIso();
-    final l = _events
-        .where((e) => (e['event_date']?.toString() ?? '').compareTo(t) >= 0 ||
-            (e['event_date']?.toString() ?? '').isEmpty)
-        .toList();
+    final l = _events.where((e) => !_isPast(e)).toList();
     l.sort((a, b) {
       final c = (a['event_date']?.toString() ?? '').compareTo(
         b['event_date']?.toString() ?? '',
@@ -126,11 +132,7 @@ class _AssociationEventsListScreenState
   }
 
   List<Map<String, dynamic>> get _past {
-    final t = _todayIso();
-    final l = _events.where((e) {
-      final d = e['event_date']?.toString() ?? '';
-      return d.isNotEmpty && d.compareTo(t) < 0;
-    }).toList();
+    final l = _events.where(_isPast).toList();
     l.sort(
       (a, b) => (b['event_date']?.toString() ?? '').compareTo(
         a['event_date']?.toString() ?? '',

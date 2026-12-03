@@ -1737,6 +1737,82 @@ class Residenthomescreen extends ConsumerStatefulWidget {
 }
 
 class _ResidenthomescreenState extends ConsumerState<Residenthomescreen> {
+  /// Laal patti: "New announcement" - tap = announcements khulein + padh liye mark
+  Widget _unreadAnnouncementBanner(int n, Map<String, dynamic>? latest) {
+    final title = (latest?["title"] ?? "").toString().trim();
+    final ago = (latest?["time_ago"] ?? "").toString().trim();
+    return InkWell(
+      borderRadius: BorderRadius.circular(12.r),
+      onTap: () async {
+        // Announcement screen khud "padh liya" mark karti hai
+        await Navigator.push(
+          context,
+          CupertinoPageRoute(builder: (_) => const ResidentAnnouncementScreen()),
+        );
+        ref.invalidate(residentDashboardProvider);
+      },
+      child: Container(
+        width: double.infinity,
+        padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
+        decoration: BoxDecoration(
+          color: const Color(0xFFFEF2F2),
+          borderRadius: BorderRadius.circular(12.r),
+          border: Border.all(color: const Color(0xFFDC2626), width: 1.2),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 40.w,
+              height: 40.w,
+              decoration: BoxDecoration(
+                color: const Color(0xFFDC2626),
+                borderRadius: BorderRadius.circular(10.r),
+              ),
+              child: Icon(Icons.campaign_rounded, color: Colors.white, size: 22.sp),
+            ),
+            SizedBox(width: 12.w),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    n == 1 ? "New announcement" : "$n new announcements",
+                    style: GoogleFonts.outfit(
+                      fontSize: 15.sp,
+                      fontWeight: FontWeight.w700,
+                      color: const Color(0xFFB91C1C),
+                    ),
+                  ),
+                  if (title.isNotEmpty) ...[
+                    SizedBox(height: 2.h),
+                    Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: GoogleFonts.outfit(
+                        fontSize: 13.5.sp,
+                        fontWeight: FontWeight.w500,
+                        color: const Color(0xFF101C16),
+                      ),
+                    ),
+                  ],
+                  Text(
+                    ago.isNotEmpty ? "$ago · Tap to read" : "Tap to read",
+                    style: GoogleFonts.outfit(
+                      fontSize: 12.sp,
+                      color: const Color(0xFF7F1D1D),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Icon(Icons.chevron_right_rounded, color: const Color(0xFFB91C1C), size: 24.sp),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final dashBoardData = ref.watch(residentDashboardProvider);
@@ -1813,16 +1889,30 @@ class _ResidenthomescreenState extends ConsumerState<Residenthomescreen> {
                       ),
                     ),
                   ),
-                  if (headers?.unreadNotificationsCount != 0)
+                  // Bina padhe notifications: laal ginti (pehle sirf chhota dot - miss ho jaata tha)
+                  if ((headers?.unreadNotificationsCount ?? 0) > 0)
                     Positioned(
-                      right: 0.w,
-                      top: -2.h,
+                      right: -4.w,
+                      top: -6.h,
                       child: Container(
-                        width: 8.w,
-                        height: 8.w,
-                        decoration: const BoxDecoration(
-                          color: Color(0xffD5A52C),
-                          shape: BoxShape.circle,
+                        constraints: BoxConstraints(minWidth: 18.w),
+                        height: 18.w,
+                        padding: EdgeInsets.symmetric(horizontal: 4.w),
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFDC2626),
+                          borderRadius: BorderRadius.circular(9.r),
+                          border: Border.all(color: Colors.white, width: 1.5),
+                        ),
+                        child: Text(
+                          (headers!.unreadNotificationsCount! > 99)
+                              ? "99+"
+                              : "${headers.unreadNotificationsCount}",
+                          style: GoogleFonts.outfit(
+                            fontSize: 10.sp,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.white,
+                          ),
                         ),
                       ),
                     ),
@@ -1859,6 +1949,14 @@ class _ResidenthomescreenState extends ConsumerState<Residenthomescreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  // Naya announcement aaya aur padha nahi -> laal patti (notification miss ho jaaye to bhi dikhe)
+                  if ((data.data?.header?.unreadAnnouncementsCount ?? 0) > 0) ...[
+                    _unreadAnnouncementBanner(
+                      data.data!.header!.unreadAnnouncementsCount ?? 0,
+                      data.data!.header!.latestUnreadAnnouncement,
+                    ),
+                    SizedBox(height: 14.h),
+                  ],
                   ClipRRect(
                     borderRadius: BorderRadius.circular(8.r),
                     child: SizedBox(
@@ -2522,7 +2620,7 @@ class _ResidenthomescreenState extends ConsumerState<Residenthomescreen> {
                           builder: (context) =>
                               const ResidentAnnouncementScreen(),
                         ),
-                      );
+                      ).then((_) => ref.invalidate(residentDashboardProvider));
                     },
                     child: associationCard(
                       title: "Association Announcements",

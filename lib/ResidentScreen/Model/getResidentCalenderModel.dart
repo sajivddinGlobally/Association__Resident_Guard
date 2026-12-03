@@ -210,6 +210,8 @@ class Event {
     String? badgeIconColor;
     String? date;
     DateTime? dateRaw;
+    // Naya: end time nikal gaya to true (null = purana backend)
+    bool? isPast;
     String? time;
     String? location;
     String? description;
@@ -225,6 +227,7 @@ class Event {
         this.badgeIconColor,
         this.date,
         this.dateRaw,
+        this.isPast,
         this.time,
         this.location,
         this.description,
@@ -241,6 +244,7 @@ class Event {
         badgeIconColor: json["badge_icon_color"],
         date: json["date"],
         dateRaw: json["date_raw"] == null ? null : DateTime.parse(json["date_raw"]),
+        isPast: json["is_past"] is bool ? json["is_past"] : (json["is_past"] == null ? null : json["is_past"].toString() == "1" || json["is_past"].toString() == "true"),
         time: json["time"],
         location: json["location"],
         description: json["description"],

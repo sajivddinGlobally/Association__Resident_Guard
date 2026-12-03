@@ -358,7 +358,10 @@ class _MmcUnitDetailScreenState extends ConsumerState<MmcUnitDetailScreen> {
                   style: mmcText(
                     15,
                     weight: FontWeight.w700,
-                    color: mmcAmountColor(mmcStr(d["status"]), mmcNum(d["outstanding"])),
+                    color: mmcAmountColor(
+                      mmcStr(d["status"]),
+                      mmcNum(d["outstanding"]),
+                    ),
                   ),
                 ),
               ],
@@ -606,12 +609,18 @@ class _MmcUnitDetailScreenState extends ConsumerState<MmcUnitDetailScreen> {
         children: [
           Padding(
             padding: EdgeInsets.fromLTRB(16.w, 14.h, 16.w, 4.h),
-            child: Text("Old records (before Stayo)", style: mmcText(16, weight: FontWeight.w600)),
+            child: Text(
+              "Old records",
+              style: mmcText(16, weight: FontWeight.w600),
+            ),
           ),
           Padding(
             padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 12.h),
             child: Text(
-              mmcStr(d["old_records_note"], "Record only, not counted in Outstanding"),
+              mmcStr(
+                d["old_records_note"],
+                "Record only, not counted in Outstanding",
+              ),
               style: mmcText(12, color: MmcColors.muted),
             ),
           ),
@@ -634,16 +643,30 @@ class _MmcUnitDetailScreenState extends ConsumerState<MmcUnitDetailScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(mmcStr(r["month_year"], "—"), style: mmcText(15, weight: FontWeight.w600)),
+                        Text(
+                          mmcStr(r["month_year"], "—"),
+                          style: mmcText(15, weight: FontWeight.w600),
+                        ),
                         SizedBox(height: 3.h),
-                        Text(sub, style: mmcText(12, color: MmcColors.muted, height: 1.35)),
+                        Text(
+                          sub,
+                          style: mmcText(
+                            12,
+                            color: MmcColors.muted,
+                            height: 1.35,
+                          ),
+                        ),
                       ],
                     ),
                   ),
                   SizedBox(width: 10.w),
                   Text(
                     bal > 0 ? mmcStr(r["formatted_balance"]) : "Paid",
-                    style: mmcText(14, weight: FontWeight.w700, color: bal > 0 ? MmcColors.amber : MmcColors.green),
+                    style: mmcText(
+                      14,
+                      weight: FontWeight.w700,
+                      color: bal > 0 ? MmcColors.amber : MmcColors.green,
+                    ),
                   ),
                 ],
               ),
@@ -657,7 +680,11 @@ class _MmcUnitDetailScreenState extends ConsumerState<MmcUnitDetailScreen> {
             ),
             child: Text(
               "Billed ${mmcStr(total["formatted_bill"], "₹0")} · Paid ${mmcStr(total["formatted_paid"], "₹0")} · Unpaid ${mmcStr(total["formatted_balance"], "₹0")}",
-              style: mmcText(12, weight: FontWeight.w600, color: MmcColors.muted),
+              style: mmcText(
+                12,
+                weight: FontWeight.w600,
+                color: MmcColors.muted,
+              ),
             ),
           ),
         ],
@@ -767,7 +794,9 @@ class _MmcUnitDetailScreenState extends ConsumerState<MmcUnitDetailScreen> {
                           vertical: 12.h,
                         ),
                         decoration: BoxDecoration(
-                          color: mmcStr(bill["status"]) == "outstanding" ? MmcColors.amberSoft : MmcColors.redSoft,
+                          color: mmcStr(bill["status"]) == "outstanding"
+                              ? MmcColors.amberSoft
+                              : MmcColors.redSoft,
                           borderRadius: BorderRadius.circular(12.r),
                         ),
                         child: Row(
@@ -783,7 +812,10 @@ class _MmcUnitDetailScreenState extends ConsumerState<MmcUnitDetailScreen> {
                               style: mmcText(
                                 18,
                                 weight: FontWeight.w700,
-                                color: mmcAmountColor(mmcStr(bill["status"]), balance),
+                                color: mmcAmountColor(
+                                  mmcStr(bill["status"]),
+                                  balance,
+                                ),
                               ),
                             ),
                           ],

@@ -101,6 +101,10 @@ class Notification {
     String? tagColor;
     String? badgeColor;
     String? badgeClass;
+    // Naya: emergency / high alert / announcement -> laal card (backend "is_urgent")
+    bool? isUrgent;
+    // Naya: sirf asli emergency / high alert -> danger icon (announcement nahi)
+    bool? isEmergency;
 
     Notification({
         this.id,
@@ -119,6 +123,8 @@ class Notification {
         this.tagColor,
         this.badgeColor,
         this.badgeClass,
+        this.isUrgent,
+        this.isEmergency,
     });
 
     factory Notification.fromJson(Map<String, dynamic> json) => Notification(
@@ -138,6 +144,8 @@ class Notification {
         redTag: json["red_tag"]?.toString(),
         headingReminderTag: json["heading_reminder_tag"]?.toString(),
         tagColor: json["tag_color"]?.toString(),
+        isUrgent: json["is_urgent"] == true || json["is_urgent"] == 1 || json["is_urgent"] == "true",
+        isEmergency: json["is_emergency"] == true || json["is_emergency"] == 1 || json["is_emergency"] == "true",
         badgeColor: json["badge_color"]?.toString(),
         badgeClass: json["badge_class"]?.toString(),
     );

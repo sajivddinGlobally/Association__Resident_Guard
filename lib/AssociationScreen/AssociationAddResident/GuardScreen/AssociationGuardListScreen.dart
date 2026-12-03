@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:property_association_or_resident/Core/AuthService/AuthServiceProvider.dart';
 import 'package:property_association_or_resident/Core/Constant/appColor.dart';
 import 'package:property_association_or_resident/Core/Utils/showMessage.dart';
+import 'package:property_association_or_resident/Core/widgets/customShiftSheet.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 /// Association: apni society ke guards ki list + Edit + Remove from Society.
@@ -177,6 +178,8 @@ class _AssociationGuardListScreenState
                       ),
                       SizedBox(height: 6.h),
                       DropdownButtonFormField<String>(
+                        // naya custom shift bane to dropdown dobara bane
+                        key: ValueKey("edit_shift_${shiftId ?? ''}_${shifts.length}"),
                         value: shiftId,
                         isExpanded: true,
                         dropdownColor: AppColors.scaffoldBg,
@@ -205,8 +208,38 @@ class _AssociationGuardListScreenState
                               ),
                             ),
                           ),
+                          // Apna time khud bharo (sirf Morning / Evening / Night nahi)
+                          DropdownMenuItem<String>(
+                            value: kCustomShiftValue,
+                            child: Text(
+                              "+ Custom time (enter manually)",
+                              style: GoogleFonts.outfit(
+                                fontSize: 14.sp,
+                                fontWeight: FontWeight.w600,
+                                color: const Color(0xFFA57628),
+                              ),
+                            ),
+                          ),
                         ],
-                        onChanged: (v) => setSheet(() => shiftId = v),
+                        onChanged: (v) async {
+                          if (v == kCustomShiftValue) {
+                            final prev = shiftId;
+                            final shift = await showCustomShiftSheet(context, ref);
+                            if (shift != null && shift["id"] != null) {
+                              final id = shift["id"].toString();
+                              setSheet(() {
+                                if (!shifts.any((x) => x["id"].toString() == id)) {
+                                  shifts.add(shift);
+                                }
+                                shiftId = id;
+                              });
+                            } else {
+                              setSheet(() => shiftId = prev);
+                            }
+                            return;
+                          }
+                          setSheet(() => shiftId = v);
+                        },
                         decoration: InputDecoration(
                           isDense: true,
                           contentPadding: EdgeInsets.symmetric(

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:property_association_or_resident/Core/AuthService/AuthServiceProvider.dart';
 import 'package:property_association_or_resident/Core/Constant/appColor.dart';
 import 'package:property_association_or_resident/Core/data/model/ResponseModel/residentAnnouncementResModel.dart';
 import 'package:property_association_or_resident/ResidentScreen/ResidentAnnouncementScreen/provider/residentAnnouncementProvider.dart';
@@ -20,6 +21,19 @@ class _ResidentAnnouncementScreenState
     extends ConsumerState<ResidentAnnouncementScreen> {
   // Tabs: ALL, RESIDENT
   String _selectedTab = "ALL";
+
+  @override
+  void initState() {
+    super.initState();
+    // Announcements khol liye -> unki notifications "padh li" (home ki laal patti / ginti hat jaaye)
+    Future.microtask(() async {
+      try {
+        await ref.read(authServiceProvider).markAnnouncementNotificationsRead();
+      } catch (_) {
+        // read mark na ho to bhi screen chale
+      }
+    });
+  }
 
   List<ResidentAnnouncementItem> _filterAnnouncements(
     List<ResidentAnnouncementItem> allItems,

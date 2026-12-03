@@ -1271,7 +1271,8 @@ class _ImportantalertsscreenState extends ConsumerState<Importantalertsscreen> {
         padding: EdgeInsets.all(18.w),
         margin: EdgeInsets.only(bottom: 14.h),
         decoration: BoxDecoration(
-          color: const Color(0xff0C1C16),
+          // Urgent / emergency alert = danger (laal)
+          color: const Color(0xFFB91C1C),
           borderRadius: BorderRadius.circular(10.r),
         ),
         child: Column(
@@ -1279,18 +1280,10 @@ class _ImportantalertsscreenState extends ConsumerState<Importantalertsscreen> {
           children: [
             Row(
               children: [
-                Container(
-                  width: 18.w,
-                  height: 18.w,
-                  decoration: const BoxDecoration(
-                    color: Color.fromRGBO(184, 134, 11, 0.2),
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    Icons.circle,
-                    size: 7.sp,
-                    color: const Color(0xffB8860B),
-                  ),
+                Icon(
+                  Icons.warning_amber_rounded,
+                  size: 20.sp,
+                  color: Colors.white,
                 ),
                 SizedBox(width: 7.w),
                 Text(
@@ -1330,7 +1323,7 @@ class _ImportantalertsscreenState extends ConsumerState<Importantalertsscreen> {
                 style: GoogleFonts.outfit(
                   fontSize: 14.sp,
                   fontWeight: FontWeight.w500,
-                  color: const Color(0xffD0D8D4),
+                  color: const Color(0xFFFEE2E2),
                   letterSpacing: -0.2,
                 ),
               ),
@@ -1356,7 +1349,7 @@ class _ImportantalertsscreenState extends ConsumerState<Importantalertsscreen> {
                       vertical: 6.h,
                     ),
                     decoration: BoxDecoration(
-                      color: const Color(0xffB8860B),
+                      color: Colors.white,
                       borderRadius: BorderRadius.circular(20.r),
                     ),
                     child: Text(
@@ -1364,7 +1357,7 @@ class _ImportantalertsscreenState extends ConsumerState<Importantalertsscreen> {
                       style: GoogleFonts.outfit(
                         fontSize: 14.sp,
                         fontWeight: FontWeight.w600,
-                        color: Colors.white,
+                        color: const Color(0xFFB91C1C),
                       ),
                     ),
                   ),

@@ -406,6 +406,9 @@ class _NotificationState extends ConsumerState<Notification> {
       unread: item.isRead != true,
       badge: isOverdue ? headingBadgeText : null,
       onTap: () => _onNotificationTap(item),
+      // Emergency / high alert / announcement -> laal; asli emergency -> danger icon
+      urgent: NotifTheme.isUrgent(tag: item.tag, type: item.type, title: item.title, flag: item.isUrgent, overdue: item.isOverdue),
+      danger: NotifTheme.isEmergency(tag: item.tag, type: item.type, title: item.title, flag: item.isEmergency, overdue: item.isOverdue),
     );
   }
 }

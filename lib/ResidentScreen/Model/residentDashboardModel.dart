@@ -198,6 +198,9 @@ class Header {
     String? userAvatar;
     int? unreadNotificationsCount;
     String? notificationsUrl;
+    // Naya: bina padhe announcements (home par laal patti)
+    int? unreadAnnouncementsCount;
+    Map<String, dynamic>? latestUnreadAnnouncement;
 
     Header({
         this.greeting,
@@ -205,6 +208,8 @@ class Header {
         this.userAvatar,
         this.unreadNotificationsCount,
         this.notificationsUrl,
+        this.unreadAnnouncementsCount,
+        this.latestUnreadAnnouncement,
     });
 
     factory Header.fromJson(Map<String, dynamic> json) => Header(
@@ -213,6 +218,12 @@ class Header {
         userAvatar: json["user_avatar"],
         unreadNotificationsCount: json["unread_notifications_count"],
         notificationsUrl: json["notifications_url"],
+        unreadAnnouncementsCount: json["unread_announcements_count"] is num
+            ? (json["unread_announcements_count"] as num).toInt()
+            : int.tryParse("${json["unread_announcements_count"] ?? ""}"),
+        latestUnreadAnnouncement: json["latest_unread_announcement"] is Map
+            ? Map<String, dynamic>.from(json["latest_unread_announcement"])
+            : null,
     );
 
     Map<String, dynamic> toJson() => {
