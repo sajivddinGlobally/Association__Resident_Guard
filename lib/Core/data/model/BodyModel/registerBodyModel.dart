@@ -4,32 +4,38 @@
 
 import 'dart:convert';
 
-RegisterBodyModel registerBodyModelFromJson(String str) => RegisterBodyModel.fromJson(json.decode(str));
+RegisterBodyModel registerBodyModelFromJson(String str) =>
+    RegisterBodyModel.fromJson(json.decode(str));
 
-String registerBodyModelToJson(RegisterBodyModel data) => json.encode(data.toJson());
+String registerBodyModelToJson(RegisterBodyModel data) =>
+    json.encode(data.toJson());
 
 class RegisterBodyModel {
-    String? name;
-    String? email;
-    String? phone;
-    String? password;
-    String? role;
-    String? confirmPassword;
-    String? address;
-    String? complexId;
+  String? name;
+  String? email;
+  String? phone;
+  String? password;
+  String? role;
+  String? confirmPassword;
+  String? address;
+  String? complexId;
+  // Mobile OTP verify ke baad mila token (2 Dec 2026). Null ho to key nahi jaati.
+  String? phoneVerifyToken;
 
-    RegisterBodyModel({
-        this.name,
-        this.email,
-        this.phone,
-        this.password,
-        this.role,
-        this.confirmPassword,
-        this.address,
-        this.complexId,
-    });
+  RegisterBodyModel({
+    this.name,
+    this.email,
+    this.phone,
+    this.password,
+    this.role,
+    this.confirmPassword,
+    this.address,
+    this.complexId,
+    this.phoneVerifyToken,
+  });
 
-    factory RegisterBodyModel.fromJson(Map<String, dynamic> json) => RegisterBodyModel(
+  factory RegisterBodyModel.fromJson(Map<String, dynamic> json) =>
+      RegisterBodyModel(
         name: json["name"],
         email: json["email"],
         phone: json["phone"],
@@ -38,16 +44,18 @@ class RegisterBodyModel {
         confirmPassword: json["confirm_password"],
         address: json["address"],
         complexId: json["complex_id"],
-    );
+        phoneVerifyToken: json["phone_verify_token"],
+      );
 
-    Map<String, dynamic> toJson() => {
-        "name": name,
-        "email": email,
-        "phone": phone,
-        "password": password,
-        "role": role,
-        "confirm_password": confirmPassword,
-        "address": address,
-        "complex_id": complexId,
-    };
+  Map<String, dynamic> toJson() => {
+    "name": name,
+    "email": email,
+    "phone": phone,
+    "password": password,
+    "role": role,
+    "confirm_password": confirmPassword,
+    "address": address,
+    "complex_id": complexId,
+    if (phoneVerifyToken != null) "phone_verify_token": phoneVerifyToken,
+  };
 }

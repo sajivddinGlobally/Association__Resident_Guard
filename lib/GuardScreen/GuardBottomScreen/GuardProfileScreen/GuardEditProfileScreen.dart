@@ -11,6 +11,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:property_association_or_resident/Core/AuthService/AuthServiceProvider.dart';
 import 'package:property_association_or_resident/Core/Constant/appColor.dart';
 import 'package:property_association_or_resident/Core/Utils/showMessage.dart';
+import 'package:property_association_or_resident/Core/widgets/change_phone_screen.dart';
 import 'package:property_association_or_resident/GuardScreen/GuardBottomScreen/GuardProfileScreen/provider/getGuardProfileProvider.dart';
 import 'package:property_association_or_resident/GuardScreen/GuardHomeScreen/Provider/guardDashBoardProvider.dart';
 
@@ -485,10 +486,15 @@ class _GuardEditProfileScreenState
                         ),
                         const Divider(height: 1, color: Color(0xff555555)),
                         // Designation / Role (Read-Only)
-                        _readOnlyItem(
-                          icon: Icons.phone,
-                          title: "Phone Number",
-                          subtitle: box.get("phone") ?? "-",
+                        // Phone Number - tap = OTP se change (4 Dec 2026)
+                        InkWell(
+                          onTap: isLoading ? null : _openChangePhone,
+                          child: _readOnlyItem(
+                            icon: Icons.phone,
+                            title: "Phone Number (tap to change)",
+                            subtitle: box.get("phone")?.toString() ?? "-",
+                            trailing: Icons.chevron_right,
+                          ),
                         ),
                         const Divider(height: 1, color: Color(0xff555555)),
                         // Designation / Role (Read-Only)
@@ -676,10 +682,28 @@ class _GuardEditProfileScreenState
     );
   }
 
+  /// Number sirf OTP se badalta hai. Naya number Hive mein bhi (login session isi se phone padhta hai).
+  Future<void> _openChangePhone() async {
+    final box = Hive.box("associationdata");
+    final newPhone = await Navigator.push<String>(
+      context,
+      CupertinoPageRoute(
+        builder: (context) =>
+            ChangePhoneScreen(currentPhone: box.get("phone")?.toString() ?? ""),
+      ),
+    );
+    if (newPhone == null || newPhone.isEmpty || !mounted) return;
+    await box.put("phone", newPhone);
+    setState(() {});
+    ref.invalidate(getGuardProfileProvider);
+    ref.invalidate(guardDashboardProvider);
+  }
+
   Widget _readOnlyItem({
     required IconData icon,
     required String title,
     required String subtitle,
+    IconData trailing = Icons.lock_outline,
   }) {
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 12.h),
@@ -722,7 +746,13 @@ class _GuardEditProfileScreenState
               ],
             ),
           ),
-          Icon(Icons.lock_outline, size: 18.sp, color: const Color(0xffAAAAAA)),
+          Icon(
+            trailing,
+            size: trailing == Icons.lock_outline ? 18.sp : 26.sp,
+            color: trailing == Icons.lock_outline
+                ? const Color(0xffAAAAAA)
+                : const Color(0xff101C16),
+          ),
         ],
       ),
     );

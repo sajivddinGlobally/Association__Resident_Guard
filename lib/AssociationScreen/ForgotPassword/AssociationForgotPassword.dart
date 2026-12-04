@@ -2,13 +2,14 @@ import 'dart:developer';
 
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:property_association_or_resident/AssociationScreen/ForgotPassword/AssociationVerifyOtpPage.dart';
 import 'package:property_association_or_resident/Core/Constant/appColor.dart';
 
-import '../../Core/AuthService/AuthServiceProvider.dart';
+import '../../Core/AuthService/OtpApi.dart';
 import '../../Core/Utils/showMessage.dart';
 
 class AssociationForgotPasswordPage extends ConsumerStatefulWidget {
@@ -120,7 +121,7 @@ class _AssociationForgotPasswordPageState
                   ),
                   SizedBox(height: 10.h),
                   Text(
-                    "No worries. Enter your registered email address or mobile number and we'll send you a secure reset code.",
+                    "No worries. Enter your registered mobile number and we'll send you a secure reset code by SMS.",
                     style: GoogleFonts.outfit(
                       fontSize: 15.sp,
                       fontWeight: FontWeight.w500,
@@ -130,7 +131,7 @@ class _AssociationForgotPasswordPageState
                   ),
                   SizedBox(height: 32.h),
                   Text(
-                    "EMAIL OR MOBILE NUMBER",
+                    "MOBILE NUMBER",
                     style: GoogleFonts.outfit(
                       fontSize: 16.sp,
                       fontWeight: FontWeight.w600,
@@ -147,23 +148,41 @@ class _AssociationForgotPasswordPageState
                       letterSpacing: -0.2,
                     ),
                     controller: emailController,
-                    keyboardType: TextInputType.emailAddress,
+                    keyboardType: TextInputType.phone,
+                    inputFormatters: [
+                      FilteringTextInputFormatter.digitsOnly,
+                      LengthLimitingTextInputFormatter(10),
+                    ],
                     textAlignVertical: TextAlignVertical.center,
                     decoration: InputDecoration(
                       isDense: true,
                       prefixIcon: Padding(
                         padding: EdgeInsets.only(left: 12.w, right: 8.w),
-                        child: Icon(
-                          Icons.mail_outline,
-                          color: const Color(0xff101C16),
-                          size: 24.sp,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.phone_android,
+                              color: const Color(0xff101C16),
+                              size: 22.sp,
+                            ),
+                            SizedBox(width: 6.w),
+                            Text(
+                              "+91",
+                              style: GoogleFonts.outfit(
+                                fontSize: 18.sp,
+                                fontWeight: FontWeight.w600,
+                                color: const Color(0xff101C16),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                       prefixIconConstraints: BoxConstraints(
                         minWidth: 48.w,
                         minHeight: 52.h,
                       ),
-                      hintText: "Enter Email or mobile number",
+                      hintText: "Enter registered mobile number",
                       hintStyle: GoogleFonts.outfit(
                         fontSize: 16.sp,
                         fontWeight: FontWeight.w500,
@@ -203,20 +222,27 @@ class _AssociationForgotPasswordPageState
                       onPressed: isLoading
                           ? null
                           : () async {
-                              if (emailController.text.trim().isEmpty) {
+                              // Ab sirf mobile number (2 Dec 2026)
+                              final phone10 = OtpApi.normalizePhone(
+                                emailController.text.trim(),
+                              );
+                              if (phone10 == null) {
+                                showErrorSnackBar(
+                                  "Please enter a valid 10-digit mobile number",
+                                );
                                 return;
                               }
                               try {
                                 setState(() {
                                   isLoading = true;
                                 });
-                                final service = ref.read(authServiceProvider);
-                                final response = await service.forgotPassword(
-                                  email: emailController.text.trim(),
-                                );
-                                if (response.status == true) {
+                                final res = await ref
+                                    .read(otpApiProvider)
+                                    .forgotSendOtp(phone10);
+                                if (res["status"] == true) {
+                                  final data = otpData(res);
                                   showSuccessSnackBar(
-                                    response.message ?? "Success",
+                                    res["message"]?.toString() ?? "OTP sent",
                                   );
                                   if (context.mounted) {
                                     Navigator.push(
@@ -224,8 +250,15 @@ class _AssociationForgotPasswordPageState
                                       CupertinoPageRoute(
                                         builder: (context) =>
                                             AssociationVerifyOtpPage(
-                                              email: emailController.text
-                                                  .trim(),
+                                              email: phone10,
+                                              phoneMasked: data["phone_masked"]
+                                                  ?.toString(),
+                                              resendAfter: otpInt(
+                                                data["resend_after"],
+                                                30,
+                                              ),
+                                              debugOtp: data["debug_otp"]
+                                                  ?.toString(),
                                             ),
                                       ),
                                     );

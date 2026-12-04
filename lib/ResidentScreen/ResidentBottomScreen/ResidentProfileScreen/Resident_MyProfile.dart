@@ -9,6 +9,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:property_association_or_resident/Core/AuthService/AuthServiceProvider.dart';
 import 'package:property_association_or_resident/Core/Constant/appColor.dart';
 import 'package:property_association_or_resident/Core/Utils/showMessage.dart';
+import 'package:property_association_or_resident/Core/widgets/change_phone_screen.dart';
 import 'package:property_association_or_resident/ResidentScreen/ResidentBottomScreen/ResidentProfileScreen/provider/getResidentProfileProvider.dart';
 
 class ResidentMyprofile extends ConsumerStatefulWidget {
@@ -83,6 +84,24 @@ class _ResidentMyprofileState extends ConsumerState<ResidentMyprofile> {
     );
   }
 
+  // OTP se badla naya number (profile refresh hone tak Save mein purana number na chala jaaye)
+  String? _changedPhone;
+
+  /// Number sirf OTP se badalta hai (4 Dec 2026). Flat ka record bhi server naye number par kar deta hai.
+  Future<void> _openChangePhone(String? currentPhone) async {
+    final newPhone = await Navigator.push<String>(
+      context,
+      CupertinoPageRoute(
+        builder: (context) => ChangePhoneScreen(
+          currentPhone: _changedPhone ?? currentPhone ?? "",
+        ),
+      ),
+    );
+    if (newPhone == null || newPhone.isEmpty || !mounted) return;
+    setState(() => _changedPhone = newPhone);
+    ref.invalidate(getResidentProfileProvider);
+  }
+
   Future<void> _saveChanges(String? currentPhone) async {
     final name = nameController.text.trim();
     if (name.isEmpty) {
@@ -98,7 +117,7 @@ class _ResidentMyprofileState extends ConsumerState<ResidentMyprofile> {
       final service = ref.read(authServiceProvider);
       final response = await service.editProfile(
         name: name,
-        phone: currentPhone ?? "",
+        phone: _changedPhone ?? currentPhone ?? "",
         image: selectedImage != null
             ? await MultipartFile.fromFile(selectedImage!.path)
             : null,
@@ -527,12 +546,14 @@ class _ResidentMyprofileState extends ConsumerState<ResidentMyprofile> {
 
                         Divider(height: 1, color: const Color(0xff555555)),
 
-                        // Phone Number (Read-Only)
+                        // Phone Number - tap = OTP se change (4 Dec 2026)
                         menuItem(
                           icon: Icons.phone_outlined,
-                          title: "Phone Number",
-                          subtitle: profile?.phone ?? "N/A",
-                          isReadOnly: true,
+                          title: "Phone Number (tap to change)",
+                          subtitle: _changedPhone ?? profile?.phone ?? "N/A",
+                          onTap: isLoading
+                              ? null
+                              : () => _openChangePhone(profile?.phone),
                         ),
                       ],
                     ),

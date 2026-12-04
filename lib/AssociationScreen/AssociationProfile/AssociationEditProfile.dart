@@ -12,6 +12,7 @@ import 'package:property_association_or_resident/Core/Constant/appColor.dart';
 import '../../Core/AuthService/AuthServiceProvider.dart';
 import '../../Core/Utils/showMessage.dart';
 import 'Provider/getProfileProvider.dart';
+import '../../Core/widgets/change_phone_screen.dart';
 
 class AssociationEditProfile extends ConsumerStatefulWidget {
   const AssociationEditProfile({super.key});
@@ -328,6 +329,21 @@ class _AssociationEditProfileState
                       controller: phoneController,
                       isReadOnly: true,
                     ),
+                    // Number sirf OTP se badalta hai (4 Dec 2026)
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: TextButton(
+                        onPressed: isLoading ? null : _openChangePhone,
+                        child: Text(
+                          "Change Mobile Number",
+                          style: GoogleFonts.outfit(
+                            fontSize: 14.sp,
+                            fontWeight: FontWeight.w700,
+                            color: const Color(0xFFD4A017),
+                          ),
+                        ),
+                      ),
+                    ),
                     SizedBox(height: 14.h),
                     _buildTextfield(
                       label: "Account Type",
@@ -429,6 +445,20 @@ class _AssociationEditProfileState
         ),
       ),
     );
+  }
+
+  /// Naya number OTP se verify -> server par badal gaya -> field + profile refresh
+  Future<void> _openChangePhone() async {
+    final newPhone = await Navigator.push<String>(
+      context,
+      CupertinoPageRoute(
+        builder: (context) =>
+            ChangePhoneScreen(currentPhone: phoneController.text.trim()),
+      ),
+    );
+    if (newPhone == null || newPhone.isEmpty || !mounted) return;
+    setState(() => phoneController.text = newPhone);
+    ref.invalidate(getProfileProvider);
   }
 
   Widget _buildTextfield({

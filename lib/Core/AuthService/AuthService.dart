@@ -1801,6 +1801,7 @@ class AuthService {
     required String role,
     required String complexId,
     required String address,
+    String? phoneVerifyToken,
   }) async {
     try {
       final body = RegisterBodyModel(
@@ -1812,6 +1813,7 @@ class AuthService {
         confirmPassword: confirmPassword,
         complexId: complexId,
         address: address,
+        phoneVerifyToken: phoneVerifyToken,
       );
       final response = await api.register(body);
       return response;
@@ -2232,7 +2234,9 @@ class AuthService {
   }
 
   /// MMC: ek flat ka poora hisaab (baaki mahine + payments + receipts). Sirf padhna.
-  Future<Map<String, dynamic>> getMmcUnitDetail({required int propertyId}) async {
+  Future<Map<String, dynamic>> getMmcUnitDetail({
+    required int propertyId,
+  }) async {
     if (dio == null) {
       throw Exception("Dio client is not initialized in AuthService");
     }
@@ -3477,7 +3481,9 @@ class AuthService {
     if (body["status"] == true && data is Map) {
       return Map<String, dynamic>.from(data);
     }
-    throw Exception(body["message"]?.toString() ?? "Could not save the shift time");
+    throw Exception(
+      body["message"]?.toString() ?? "Could not save the shift time",
+    );
   }
 
   /// Association: guard edit. POST /committee/guards/{id}/update

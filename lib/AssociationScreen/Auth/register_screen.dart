@@ -9,7 +9,10 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:property_association_or_resident/AssociationScreen/Auth/AssociationLogin.dart';
 import 'package:property_association_or_resident/AssociationScreen/Auth/provider/getAssignedProvider.dart';
 import 'package:property_association_or_resident/AssociationScreen/Auth/terms_and_privacy_screen.dart';
+import 'package:dio/dio.dart';
+import 'package:property_association_or_resident/AssociationScreen/Auth/register_otp_screen.dart';
 import 'package:property_association_or_resident/Core/AuthService/AuthServiceProvider.dart';
+import 'package:property_association_or_resident/Core/AuthService/OtpApi.dart';
 import 'package:property_association_or_resident/Core/Constant/appColor.dart';
 import 'package:property_association_or_resident/Core/Utils/showMessage.dart';
 import 'package:property_association_or_resident/ResidentScreen/ResidentLoginScreen.dart';
@@ -32,6 +35,59 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   int selectIndex = 0;
   bool isLoading = false;
   String? complexId;
+
+  // Mobile OTP verify ke baad ka token (register fail ho to dobara OTP na maange)
+  String? _verifyToken;
+  String? _verifiedPhone;
+
+  /// OTP verify hone ke baad Association Head account banao. true = account bana.
+  Future<bool> _registerWithToken(
+    String token,
+    String phone10, {
+    bool fromOtpScreen = false,
+  }) async {
+    _verifyToken = token;
+    _verifiedPhone = phone10;
+    try {
+      final service = ref.read(authServiceProvider);
+      final response = await service.register(
+        name: nameController.text.trim(),
+        email: emailController.text.trim(),
+        phone: mobileController.text.trim(),
+        password: passwordController.text.trim(),
+        confirmPassword: confirmPasswordController.text.trim(),
+        complexId: complexId!,
+        role: 'association_head',
+        address: locationController.text.trim(),
+        phoneVerifyToken: token,
+      );
+      if (response.status == true) {
+        _verifyToken = null;
+        _verifiedPhone = null;
+        showSuccessSnackBar(response.message ?? "Account created successfully");
+        if (mounted) {
+          Navigator.of(context).pushAndRemoveUntil(
+            CupertinoPageRoute(builder: (context) => AssociationLogin()),
+            (route) => false,
+          );
+        }
+        return true;
+      }
+    } catch (e) {
+      log(e.toString());
+      // Token expire / number match nahi -> agli baar naya OTP
+      if (e is DioException) {
+        final data = e.response?.data;
+        if (data is Map && data["otp_required"] == true) {
+          _verifyToken = null;
+          _verifiedPhone = null;
+          // OTP screen khula hai to band karo - user dobara submit karke naya OTP lega
+          if (fromOtpScreen && mounted) Navigator.of(context).pop();
+        }
+      }
+    }
+    return false;
+  }
 
   final TextEditingController nameController = TextEditingController();
   final TextEditingController mobileController = TextEditingController();
@@ -516,7 +572,12 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                                   text: TextSpan(
                                     style: GoogleFonts.outfit(
                                       fontSize: 14.sp,
-                                      color: const Color.fromRGBO(42, 41, 51, 0.7),
+                                      color: const Color.fromRGBO(
+                                        42,
+                                        41,
+                                        51,
+                                        0.7,
+                                      ),
                                       letterSpacing: -0.2,
                                       fontWeight: FontWeight.w500,
                                     ),
@@ -538,8 +599,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                                               CupertinoPageRoute(
                                                 builder: (context) =>
                                                     const TermsAndPrivacyScreen(
-                                                  initialTab: 0,
-                                                ),
+                                                      initialTab: 0,
+                                                    ),
                                               ),
                                             );
                                           },
@@ -561,8 +622,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                                               CupertinoPageRoute(
                                                 builder: (context) =>
                                                     const TermsAndPrivacyScreen(
-                                                  initialTab: 1,
-                                                ),
+                                                      initialTab: 1,
+                                                    ),
                                               ),
                                             );
                                           },
@@ -594,41 +655,64 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                                         );
                                         return;
                                       }
+                                      // Mobile OTP (2 Dec 2026): pehle number verify, phir account
+                                      final phone10 = OtpApi.normalizePhone(
+                                        mobileController.text.trim(),
+                                      );
+                                      if (phone10 == null) {
+                                        showErrorSnackBar(
+                                          "Please enter a valid 10-digit Indian mobile number",
+                                        );
+                                        return;
+                                      }
                                       try {
                                         setState(() {
                                           isLoading = true;
                                         });
-                                        final service = ref.read(
-                                          authServiceProvider,
-                                        );
-                                        final response = await service.register(
-                                          name: nameController.text.trim(),
-                                          email: emailController.text.trim(),
-                                          phone: mobileController.text.trim(),
-                                          password: passwordController.text
-                                              .trim(),
-                                          confirmPassword:
-                                              confirmPasswordController.text
-                                                  .trim(),
-                                          complexId: complexId!,
-                                          role: 'association_head',
-                                          address: locationController.text
-                                              .trim(),
-                                        );
-                                        if (response.status == true) {
-                                          showSuccessSnackBar(
-                                            response.message ?? "Success",
+                                        // Number pehle hi verify (aur badla nahi) -> seedha account
+                                        if (_verifyToken != null &&
+                                            _verifiedPhone == phone10) {
+                                          await _registerWithToken(
+                                            _verifyToken!,
+                                            phone10,
                                           );
-                                          if (context.mounted) {
-                                            Navigator.pushAndRemoveUntil(
-                                              context,
-                                              CupertinoPageRoute(
-                                                builder: (context) =>
-                                                    AssociationLogin(),
-                                              ),
-                                              (route) => false,
-                                            );
-                                          }
+                                          return;
+                                        }
+                                        final res = await ref
+                                            .read(otpApiProvider)
+                                            .registerSendOtp(phone10);
+                                        if (res["status"] == true &&
+                                            context.mounted) {
+                                          final data = otpData(res);
+                                          showSuccessSnackBar(
+                                            res["message"]?.toString() ??
+                                                "OTP sent",
+                                          );
+                                          Navigator.push(
+                                            context,
+                                            CupertinoPageRoute(
+                                              builder: (context) =>
+                                                  RegisterOtpScreen(
+                                                    phone: phone10,
+                                                    phoneMasked:
+                                                        data["phone_masked"]
+                                                            ?.toString() ??
+                                                        "+91 $phone10",
+                                                    resendAfter: otpInt(
+                                                      data["resend_after"],
+                                                      30,
+                                                    ),
+                                                    debugOtp: data["debug_otp"]
+                                                        ?.toString(),
+                                                    onVerified: (token) =>
+                                                        _registerWithToken(
+                                                          token,
+                                                          phone10,
+                                                          fromOtpScreen: true,
+                                                        ),
+                                                  ),
+                                            ),
+                                          );
                                         }
                                       } catch (e) {
                                         log(e.toString());
@@ -808,8 +892,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                                               CupertinoPageRoute(
                                                 builder: (context) =>
                                                     const TermsAndPrivacyScreen(
-                                                  initialTab: 0,
-                                                ),
+                                                      initialTab: 0,
+                                                    ),
                                               ),
                                             );
                                           },
@@ -830,8 +914,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                                               CupertinoPageRoute(
                                                 builder: (context) =>
                                                     const TermsAndPrivacyScreen(
-                                                  initialTab: 1,
-                                                ),
+                                                      initialTab: 1,
+                                                    ),
                                               ),
                                             );
                                           },
