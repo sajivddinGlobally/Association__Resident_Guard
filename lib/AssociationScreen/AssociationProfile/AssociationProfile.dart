@@ -1050,11 +1050,11 @@ class _AssociationProfileState extends ConsumerState<AssociationProfile> {
                         ),
                         _documentRow(
                           title: "Email Address",
-                          value: data.data?.email ?? "sajiv@gmail.com",
+                          value: data.data?.email ?? "-",
                         ),
                         _documentRow(
                           title: "Phone Number",
-                          value: data.data?.phone ?? "+91 98XXXXXX42",
+                          value: data.data?.phone ?? "-",
                         ),
                         _documentRow(
                           title: "Account Type",

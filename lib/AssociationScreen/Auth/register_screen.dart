@@ -437,18 +437,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                               );
                             },
                           ),
-                          SizedBox(height: 10.h),
-                          fieldLabel("LOCATION"),
-                          customTextField(
-                            controller: locationController,
-                            hintText: "City / State",
-                            validator: (value) {
-                              if (value == null || value.isEmpty) {
-                                return "Please enter your location";
-                              }
-                              return null;
-                            },
-                          ),
+                          // LOCATION field hataya: society Admin banata hai, uska address + map pin wahi set karta hai
                           SizedBox(height: 15.h),
                           sectionHeader(
                             number: "03",
@@ -628,7 +617,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                                         );
                                         if (response.status == true) {
                                           showSuccessSnackBar(
-                                            response.message ?? "Sucess",
+                                            response.message ?? "Success",
                                           );
                                           if (context.mounted) {
                                             Navigator.pushAndRemoveUntil(

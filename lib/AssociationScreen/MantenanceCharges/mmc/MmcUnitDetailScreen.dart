@@ -660,13 +660,31 @@ class _MmcUnitDetailScreenState extends ConsumerState<MmcUnitDetailScreen> {
                     ),
                   ),
                   SizedBox(width: 10.w),
-                  Text(
-                    bal > 0 ? mmcStr(r["formatted_balance"]) : "Paid",
-                    style: mmcText(
-                      14,
-                      weight: FontWeight.w700,
-                      color: bal > 0 ? MmcColors.amber : MmcColors.green,
-                    ),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Text(
+                        bal > 0 ? mmcStr(r["formatted_balance"]) : "Paid",
+                        style: mmcText(
+                          14,
+                          weight: FontWeight.w700,
+                          color: bal > 0 ? MmcColors.amber : MmcColors.green,
+                        ),
+                      ),
+                      if (mmcInt(r["id"]) != null)
+                        TextButton(
+                          onPressed: () => _showOldPaidSheet(r),
+                          style: TextButton.styleFrom(
+                            padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.h),
+                            minimumSize: Size.zero,
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          ),
+                          child: Text(
+                            "Update Paid",
+                            style: mmcText(12, weight: FontWeight.w600, color: MmcColors.goldText),
+                          ),
+                        ),
+                    ],
                   ),
                 ],
               ),
@@ -690,6 +708,160 @@ class _MmcUnitDetailScreenState extends ConsumerState<MmcUnitDetailScreen> {
         ],
       ),
     );
+  }
+
+  // ---------------------------------------------------------------- old record: Update Paid
+  /// Old record (Stayo se pehle ki diary) ka "Total paid till now". RECORD ONLY -
+  /// Outstanding / receipts / resident app kuch nahi badalta.
+  void _showOldPaidSheet(Map<String, dynamic> r) {
+    final id = mmcInt(r["id"]);
+    if (id == null) return;
+    final num bill = mmcNum(r["bill_amount"]);
+    final num paidNow = mmcNum(r["paid_amount"]);
+    final paidCtrl = TextEditingController(
+      text: paidNow.toStringAsFixed(paidNow % 1 == 0 ? 0 : 2),
+    );
+    final noteCtrl = TextEditingController();
+    bool submitting = false;
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
+      ),
+      builder: (ctx) {
+        return StatefulBuilder(
+          builder: (ctx, setSheet) {
+            final entered = num.tryParse(paidCtrl.text.trim());
+            final tooMuch = entered != null && entered > bill;
+            final balance = entered == null ? null : (bill - entered < 0 ? 0 : bill - entered);
+            return Padding(
+              padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
+              child: SafeArea(
+                top: false,
+                child: SingleChildScrollView(
+                  padding: EdgeInsets.fromLTRB(20.w, 12.h, 20.w, 20.h),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Center(
+                        child: Container(
+                          width: 44.w,
+                          height: 5.h,
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFD9D4C5),
+                            borderRadius: BorderRadius.circular(5.r),
+                          ),
+                        ),
+                      ),
+                      SizedBox(height: 14.h),
+                      Text("Update Paid", style: mmcText(20, weight: FontWeight.w600)),
+                      SizedBox(height: 2.h),
+                      Text(
+                        "Old record · ${mmcStr(r["month_year"])} · Bill ${mmcStr(r["formatted_bill"], mmcMoney(bill))}",
+                        style: mmcText(13, color: MmcColors.muted),
+                      ),
+                      SizedBox(height: 10.h),
+                      Text(
+                        "Record only - this does not change Outstanding, collection, receipts or the resident's app.",
+                        style: mmcText(12, color: MmcColors.muted, height: 1.35),
+                      ),
+                      SizedBox(height: 16.h),
+                      Text("Total paid till now", style: mmcText(14, weight: FontWeight.w600)),
+                      SizedBox(height: 8.h),
+                      TextField(
+                        controller: paidCtrl,
+                        enabled: !submitting,
+                        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                        onChanged: (_) => setSheet(() {}),
+                        style: mmcText(18, weight: FontWeight.w700),
+                        decoration: _inputDecoration(prefix: "₹ "),
+                      ),
+                      SizedBox(height: 6.h),
+                      if (tooMuch)
+                        Text("Paid cannot be more than the bill.", style: mmcText(12, color: MmcColors.red))
+                      else if (balance != null)
+                        Text(
+                          balance > 0 ? "Balance ${mmcMoney(balance)}" : "Fully paid",
+                          style: mmcText(12, color: balance > 0 ? MmcColors.amber : MmcColors.green),
+                        ),
+                      SizedBox(height: 16.h),
+                      Text("Note (optional)", style: mmcText(14, weight: FontWeight.w600)),
+                      SizedBox(height: 8.h),
+                      TextField(
+                        controller: noteCtrl,
+                        enabled: !submitting,
+                        maxLength: 200,
+                        style: mmcText(14),
+                        decoration: _inputDecoration(),
+                      ),
+                      SizedBox(height: 12.h),
+                      SizedBox(
+                        width: double.infinity,
+                        height: 52.h,
+                        child: ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: MmcColors.dark,
+                            foregroundColor: Colors.white,
+                            elevation: 0,
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
+                          ),
+                          onPressed: submitting
+                              ? null
+                              : () async {
+                                  final v = num.tryParse(paidCtrl.text.trim());
+                                  if (v == null || v < 0) {
+                                    showErrorSnackBar("Please enter a valid amount");
+                                    return;
+                                  }
+                                  if (v > bill) {
+                                    showErrorSnackBar("Paid cannot be more than the bill ${mmcMoney(bill)}");
+                                    return;
+                                  }
+                                  setSheet(() => submitting = true);
+                                  try {
+                                    final res = await ref.read(authServiceProvider).updateOldRecordPaid(
+                                          id: id,
+                                          paidAmount: v,
+                                          note: noteCtrl.text.trim(),
+                                        );
+                                    var msg = "Old record updated";
+                                    if (res is Map && res["message"] != null) msg = res["message"].toString();
+                                    ref.invalidate(mmcUnitDetailProvider(widget.propertyId));
+                                    if (ctx.mounted) Navigator.pop(ctx);
+                                    showSuccessSnackBar(msg);
+                                  } catch (e) {
+                                    setSheet(() => submitting = false);
+                                    var msg = "Could not update the old record. Please try again.";
+                                    if (e is DioException && e.response?.data is Map) {
+                                      msg = (e.response?.data["message"] ?? msg).toString();
+                                    }
+                                    showErrorSnackBar(msg);
+                                  }
+                                },
+                          child: submitting
+                              ? SizedBox(
+                                  width: 22.w,
+                                  height: 22.w,
+                                  child: const CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
+                                )
+                              : Text("Save", style: mmcText(16, weight: FontWeight.w700, color: Colors.white)),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          },
+        );
+      },
+    ).whenComplete(() {
+      paidCtrl.dispose();
+      noteCtrl.dispose();
+    });
   }
 
   // ---------------------------------------------------------------- receive payment
@@ -1052,3 +1224,4 @@ class _MmcUnitDetailScreenState extends ConsumerState<MmcUnitDetailScreen> {
     );
   }
 }
+      

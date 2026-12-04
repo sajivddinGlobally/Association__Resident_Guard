@@ -288,7 +288,7 @@ class _AssociationVerifyOtpPageState
                         );
                         if (response.status == true) {
                           startTimer();
-                          showSuccessSnackBar("Resend OTP Sucessfull");
+                          showSuccessSnackBar("OTP resent successfully");
                         }
                       } catch (e) {
                         log(e.toString());

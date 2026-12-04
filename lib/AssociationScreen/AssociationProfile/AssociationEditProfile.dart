@@ -364,7 +364,7 @@ class _AssociationEditProfileState
                             : null,
                       );
                       if (response.status == true) {
-                        showSuccessSnackBar(response.message ?? "Sucess");
+                        showSuccessSnackBar(response.message ?? "Success");
                         ref.invalidate(getProfileProvider);
                         Navigator.pop(context);
                       }

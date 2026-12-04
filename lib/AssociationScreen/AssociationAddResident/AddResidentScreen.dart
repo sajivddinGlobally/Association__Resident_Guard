@@ -704,7 +704,7 @@
 //                                     );
 //                                     if (response.status == true) {
 //                                       showSuccessSnackBar(
-//                                         response.message ?? "Sucess",
+//                                         response.message ?? "Success",
 //                                       );
 //                                       if (context.mounted) {
 //                                         Navigator.pushReplacement(
@@ -1565,7 +1565,7 @@ class _AddresidentscreenState extends ConsumerState<Addresidentscreen> {
                                     );
                                     if (response.status == true) {
                                       showSuccessSnackBar(
-                                        response.message ?? "Sucess",
+                                        response.message ?? "Success",
                                       );
                                       if (context.mounted) {
                                         Navigator.pushReplacement(

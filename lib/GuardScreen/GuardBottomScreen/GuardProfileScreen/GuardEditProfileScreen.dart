@@ -488,7 +488,7 @@ class _GuardEditProfileScreenState
                         _readOnlyItem(
                           icon: Icons.phone,
                           title: "Phone Number",
-                          subtitle: box.get("phone") ?? "xxxxxxxxxx",
+                          subtitle: box.get("phone") ?? "-",
                         ),
                         const Divider(height: 1, color: Color(0xff555555)),
                         // Designation / Role (Read-Only)

@@ -2290,6 +2290,30 @@ class AuthService {
     }
   }
 
+  /// Old record (Stayo se pehle ki diary) - "Total paid till now". Record only.
+  Future<dynamic> updateOldRecordPaid({
+    required int id,
+    required num paidAmount,
+    String? note,
+  }) async {
+    try {
+      if (dio != null) {
+        final res = await dio!.post(
+          "https://admin.ascentpms.care/api/v1/committee/charges/old-records/$id/update-paid",
+          data: {
+            "paid_amount": paidAmount,
+            if (note != null && note.isNotEmpty) "note": note,
+          },
+        );
+        return res.data;
+      }
+      return null;
+    } catch (e) {
+      log("Error updating old record paid: $e");
+      rethrow;
+    }
+  }
+
   Future<dynamic> toggleDefaulterStatus({required String id}) async {
     try {
       if (dio != null) {
