@@ -1799,9 +1799,9 @@ class AuthService {
     required String password,
     required String confirmPassword,
     required String role,
-    required String complexId,
+    String?
+    complexId, // optional: Association bina complex register kar sakti hai
     required String address,
-    String? phoneVerifyToken,
   }) async {
     try {
       final body = RegisterBodyModel(
@@ -1813,7 +1813,6 @@ class AuthService {
         confirmPassword: confirmPassword,
         complexId: complexId,
         address: address,
-        phoneVerifyToken: phoneVerifyToken,
       );
       final response = await api.register(body);
       return response;

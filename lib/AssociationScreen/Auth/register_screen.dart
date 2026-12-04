@@ -9,10 +9,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:property_association_or_resident/AssociationScreen/Auth/AssociationLogin.dart';
 import 'package:property_association_or_resident/AssociationScreen/Auth/provider/getAssignedProvider.dart';
 import 'package:property_association_or_resident/AssociationScreen/Auth/terms_and_privacy_screen.dart';
-import 'package:dio/dio.dart';
-import 'package:property_association_or_resident/AssociationScreen/Auth/register_otp_screen.dart';
 import 'package:property_association_or_resident/Core/AuthService/AuthServiceProvider.dart';
-import 'package:property_association_or_resident/Core/AuthService/OtpApi.dart';
 import 'package:property_association_or_resident/Core/Constant/appColor.dart';
 import 'package:property_association_or_resident/Core/Utils/showMessage.dart';
 import 'package:property_association_or_resident/ResidentScreen/ResidentLoginScreen.dart';
@@ -35,59 +32,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   int selectIndex = 0;
   bool isLoading = false;
   String? complexId;
-
-  // Mobile OTP verify ke baad ka token (register fail ho to dobara OTP na maange)
-  String? _verifyToken;
-  String? _verifiedPhone;
-
-  /// OTP verify hone ke baad Association Head account banao. true = account bana.
-  Future<bool> _registerWithToken(
-    String token,
-    String phone10, {
-    bool fromOtpScreen = false,
-  }) async {
-    _verifyToken = token;
-    _verifiedPhone = phone10;
-    try {
-      final service = ref.read(authServiceProvider);
-      final response = await service.register(
-        name: nameController.text.trim(),
-        email: emailController.text.trim(),
-        phone: mobileController.text.trim(),
-        password: passwordController.text.trim(),
-        confirmPassword: confirmPasswordController.text.trim(),
-        complexId: complexId!,
-        role: 'association_head',
-        address: locationController.text.trim(),
-        phoneVerifyToken: token,
-      );
-      if (response.status == true) {
-        _verifyToken = null;
-        _verifiedPhone = null;
-        showSuccessSnackBar(response.message ?? "Account created successfully");
-        if (mounted) {
-          Navigator.of(context).pushAndRemoveUntil(
-            CupertinoPageRoute(builder: (context) => AssociationLogin()),
-            (route) => false,
-          );
-        }
-        return true;
-      }
-    } catch (e) {
-      log(e.toString());
-      // Token expire / number match nahi -> agli baar naya OTP
-      if (e is DioException) {
-        final data = e.response?.data;
-        if (data is Map && data["otp_required"] == true) {
-          _verifyToken = null;
-          _verifiedPhone = null;
-          // OTP screen khula hai to band karo - user dobara submit karke naya OTP lega
-          if (fromOtpScreen && mounted) Navigator.of(context).pop();
-        }
-      }
-    }
-    return false;
-  }
 
   final TextEditingController nameController = TextEditingController();
   final TextEditingController mobileController = TextEditingController();
@@ -385,18 +329,14 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                           ),
                           SizedBox(height: 12.h),
                           fieldLabel(
-                            "RESIDENTIAL/COMMERCIAL MANAGEMENT TEAM / COMPLEX NAME",
+                            "RESIDENTIAL/COMMERCIAL MANAGEMENT TEAM / COMPLEX NAME (OPTIONAL)",
                           ),
                           getUnassignedData.when(
                             data: (data) {
                               return DropdownButtonFormField<String>(
                                 value: complexId,
-                                validator: (value) {
-                                  if (value == null || value.isEmpty) {
-                                    return "Please select an apartment / flat";
-                                  }
-                                  return null;
-                                },
+                                isExpanded: true,
+                                // Complex optional: khaali chhodo to Admin verification ke baad assign karega
                                 icon: Icon(
                                   Icons.keyboard_arrow_down,
                                   color: const Color(0xFF000000),
@@ -411,7 +351,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                                     AutovalidateMode.onUserInteraction,
                                 decoration: InputDecoration(
                                   isDense: true,
-                                  hintText: 'Select Complex Name',
+                                  hintText: 'Select Complex Name (optional)',
                                   hintStyle: GoogleFonts.outfit(
                                     fontSize: 15.sp,
                                     fontWeight: FontWeight.w500,
@@ -458,20 +398,42 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                                     ),
                                   ),
                                 ),
-                                items: data.data?.map((data) {
-                                  return DropdownMenuItem<String>(
-                                    value: data.id.toString(),
+                                items: [
+                                  // Complex list mein nahi / abhi nahi chunna -> khaali bhejo
+                                  DropdownMenuItem<String>(
+                                    value: '',
                                     child: Text(
-                                      data.name ?? '',
+                                      'Not listed / skip for now',
                                       style: GoogleFonts.outfit(
                                         fontSize: 16.sp,
-                                        fontWeight: FontWeight.w600,
-                                        color: AppColors.heading,
+                                        fontWeight: FontWeight.w500,
+                                        color: const Color.fromRGBO(
+                                          0,
+                                          0,
+                                          0,
+                                          0.6,
+                                        ),
                                         letterSpacing: -0.2,
                                       ),
                                     ),
-                                  );
-                                }).toList(),
+                                  ),
+                                  ...?data.data?.map((data) {
+                                    return DropdownMenuItem<String>(
+                                      value: data.id.toString(),
+                                      child: Text(
+                                        data.name ?? '',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: GoogleFonts.outfit(
+                                          fontSize: 16.sp,
+                                          fontWeight: FontWeight.w600,
+                                          color: AppColors.heading,
+                                          letterSpacing: -0.2,
+                                        ),
+                                      ),
+                                    );
+                                  }),
+                                ],
                                 onChanged: (value) {
                                   setState(() {
                                     complexId = value;
@@ -481,8 +443,13 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                             },
                             error: (e, s) {
                               log("error $e");
-                              return Center(
-                                child: Text("Something went wrong"),
+                              // List na aaye to bhi register ho sakta hai (complex optional)
+                              return Text(
+                                "Could not load complexes. You can register without a complex - the admin will assign it.",
+                                style: GoogleFonts.outfit(
+                                  fontSize: 13.sp,
+                                  color: const Color.fromRGBO(42, 41, 51, 0.7),
+                                ),
                               );
                             },
                             loading: () {
@@ -492,6 +459,17 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                                 ),
                               );
                             },
+                          ),
+                          Padding(
+                            padding: EdgeInsets.only(top: 6.h),
+                            child: Text(
+                              "Can't find your complex? Leave it empty - the admin will assign it after verification.",
+                              style: GoogleFonts.outfit(
+                                fontSize: 13.sp,
+                                fontWeight: FontWeight.w500,
+                                color: const Color.fromRGBO(42, 41, 51, 0.6),
+                              ),
+                            ),
                           ),
                           // LOCATION field hataya: society Admin banata hai, uska address + map pin wahi set karta hai
                           SizedBox(height: 15.h),
@@ -655,64 +633,45 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                                         );
                                         return;
                                       }
-                                      // Mobile OTP (2 Dec 2026): pehle number verify, phir account
-                                      final phone10 = OtpApi.normalizePhone(
-                                        mobileController.text.trim(),
-                                      );
-                                      if (phone10 == null) {
-                                        showErrorSnackBar(
-                                          "Please enter a valid 10-digit Indian mobile number",
-                                        );
-                                        return;
-                                      }
                                       try {
                                         setState(() {
                                           isLoading = true;
                                         });
-                                        // Number pehle hi verify (aur badla nahi) -> seedha account
-                                        if (_verifyToken != null &&
-                                            _verifiedPhone == phone10) {
-                                          await _registerWithToken(
-                                            _verifyToken!,
-                                            phone10,
-                                          );
-                                          return;
-                                        }
-                                        final res = await ref
-                                            .read(otpApiProvider)
-                                            .registerSendOtp(phone10);
-                                        if (res["status"] == true &&
-                                            context.mounted) {
-                                          final data = otpData(res);
+                                        final service = ref.read(
+                                          authServiceProvider,
+                                        );
+                                        final response = await service.register(
+                                          name: nameController.text.trim(),
+                                          email: emailController.text.trim(),
+                                          phone: mobileController.text.trim(),
+                                          password: passwordController.text
+                                              .trim(),
+                                          confirmPassword:
+                                              confirmPasswordController.text
+                                                  .trim(),
+                                          complexId:
+                                              (complexId == null ||
+                                                  complexId!.isEmpty)
+                                              ? null
+                                              : complexId,
+                                          role: 'association_head',
+                                          address: locationController.text
+                                              .trim(),
+                                        );
+                                        if (response.status == true) {
                                           showSuccessSnackBar(
-                                            res["message"]?.toString() ??
-                                                "OTP sent",
+                                            response.message ?? "Success",
                                           );
-                                          Navigator.push(
-                                            context,
-                                            CupertinoPageRoute(
-                                              builder: (context) =>
-                                                  RegisterOtpScreen(
-                                                    phone: phone10,
-                                                    phoneMasked:
-                                                        data["phone_masked"]
-                                                            ?.toString() ??
-                                                        "+91 $phone10",
-                                                    resendAfter: otpInt(
-                                                      data["resend_after"],
-                                                      30,
-                                                    ),
-                                                    debugOtp: data["debug_otp"]
-                                                        ?.toString(),
-                                                    onVerified: (token) =>
-                                                        _registerWithToken(
-                                                          token,
-                                                          phone10,
-                                                          fromOtpScreen: true,
-                                                        ),
-                                                  ),
-                                            ),
-                                          );
+                                          if (context.mounted) {
+                                            Navigator.pushAndRemoveUntil(
+                                              context,
+                                              CupertinoPageRoute(
+                                                builder: (context) =>
+                                                    AssociationLogin(),
+                                              ),
+                                              (route) => false,
+                                            );
+                                          }
                                         }
                                       } catch (e) {
                                         log(e.toString());
