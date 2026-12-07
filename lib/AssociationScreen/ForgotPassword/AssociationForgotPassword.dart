@@ -121,7 +121,7 @@ class _AssociationForgotPasswordPageState
                   ),
                   SizedBox(height: 10.h),
                   Text(
-                    "No worries. Enter your registered mobile number and we'll send you a secure reset code by SMS.",
+                    "No worries. Enter your registered email, or Indian mobile number, and we'll send you a secure reset code.",
                     style: GoogleFonts.outfit(
                       fontSize: 15.sp,
                       fontWeight: FontWeight.w500,
@@ -131,7 +131,7 @@ class _AssociationForgotPasswordPageState
                   ),
                   SizedBox(height: 32.h),
                   Text(
-                    "MOBILE NUMBER",
+                    "EMAIL OR MOBILE NUMBER",
                     style: GoogleFonts.outfit(
                       fontSize: 16.sp,
                       fontWeight: FontWeight.w600,
@@ -148,41 +148,17 @@ class _AssociationForgotPasswordPageState
                       letterSpacing: -0.2,
                     ),
                     controller: emailController,
-                    keyboardType: TextInputType.phone,
-                    inputFormatters: [
-                      FilteringTextInputFormatter.digitsOnly,
-                      LengthLimitingTextInputFormatter(10),
-                    ],
+                    keyboardType: TextInputType.emailAddress,
+                      inputFormatters: [LengthLimitingTextInputFormatter(120)],
                     textAlignVertical: TextAlignVertical.center,
                     decoration: InputDecoration(
                       isDense: true,
-                      prefixIcon: Padding(
-                        padding: EdgeInsets.only(left: 12.w, right: 8.w),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.phone_android,
-                              color: const Color(0xff101C16),
-                              size: 22.sp,
-                            ),
-                            SizedBox(width: 6.w),
-                            Text(
-                              "+91",
-                              style: GoogleFonts.outfit(
-                                fontSize: 18.sp,
-                                fontWeight: FontWeight.w600,
-                                color: const Color(0xff101C16),
-                              ),
-                            ),
-                          ],
+                      prefixIcon: Icon(
+                          Icons.person_outline,
+                          color: const Color(0xff101C16),
+                          size: 22.sp,
                         ),
-                      ),
-                      prefixIconConstraints: BoxConstraints(
-                        minWidth: 48.w,
-                        minHeight: 52.h,
-                      ),
-                      hintText: "Enter registered mobile number",
+                      hintText: "Email, or Indian mobile number",
                       hintStyle: GoogleFonts.outfit(
                         fontSize: 16.sp,
                         fontWeight: FontWeight.w500,
@@ -223,12 +199,17 @@ class _AssociationForgotPasswordPageState
                           ? null
                           : () async {
                               // Ab sirf mobile number (2 Dec 2026)
-                              final phone10 = OtpApi.normalizePhone(
-                                emailController.text.trim(),
-                              );
+                              // Indian mobile (SMS OTP) ya registered email (Email OTP) - 5 Dec 2026.
+                              // Bahar ke number wale email se reset karein.
+                              final input = emailController.text.trim();
+                              final phone10 = input.contains("@")
+                                  ? OtpApi.normalizeEmail(input)
+                                  : OtpApi.normalizePhone(input);
                               if (phone10 == null) {
                                 showErrorSnackBar(
-                                  "Please enter a valid 10-digit mobile number",
+                                  input.contains("@")
+                                      ? "Please enter a valid email address"
+                                      : "Enter a valid 10-digit Indian mobile number, or your registered email",
                                 );
                                 return;
                               }

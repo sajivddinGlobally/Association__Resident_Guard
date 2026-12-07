@@ -21,6 +21,8 @@ class RegisterBodyModel {
   String? complexId;
   // Mobile OTP verify ke baad mila token (2 Dec 2026). Null ho to key nahi jaati.
   String? phoneVerifyToken;
+  // Email OTP verify ke baad mila token (5 Dec 2026). Null ho to key nahi jaati.
+  String? emailVerifyToken;
 
   RegisterBodyModel({
     this.name,
@@ -32,6 +34,7 @@ class RegisterBodyModel {
     this.address,
     this.complexId,
     this.phoneVerifyToken,
+    this.emailVerifyToken,
   });
 
   factory RegisterBodyModel.fromJson(Map<String, dynamic> json) =>
@@ -45,6 +48,7 @@ class RegisterBodyModel {
         address: json["address"],
         complexId: json["complex_id"],
         phoneVerifyToken: json["phone_verify_token"],
+        emailVerifyToken: json["email_verify_token"],
       );
 
   Map<String, dynamic> toJson() => {
@@ -57,5 +61,6 @@ class RegisterBodyModel {
     "address": address,
     "complex_id": complexId,
     if (phoneVerifyToken != null) "phone_verify_token": phoneVerifyToken,
+    if (emailVerifyToken != null) "email_verify_token": emailVerifyToken,
   };
 }

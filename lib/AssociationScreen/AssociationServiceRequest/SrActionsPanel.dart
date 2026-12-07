@@ -710,13 +710,24 @@ class _SrActionsPanelState extends ConsumerState<SrActionsPanel> {
                 ),
                 style: GoogleFonts.outfit(fontSize: 14.sp, color: AppColors.heading),
                 items: vendors
-                    .map((v) => DropdownMenuItem<int>(
-                          value: v.id,
-                          child: Text(
-                            v.label ?? v.name ?? "Vendor",
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ))
+                    .map((v) {
+                      // Plan expired vendor: "Plan expired" dikhta hai, select nahi hota
+                      final blocked = v.planExpired && v.id != a.assignedVendorId;
+                      return DropdownMenuItem<int>(
+                        value: v.id,
+                        enabled: !blocked,
+                        child: Text(
+                          v.label ?? v.name ?? "Vendor",
+                          overflow: TextOverflow.ellipsis,
+                          style: blocked
+                              ? GoogleFonts.outfit(
+                                  fontSize: 14.sp,
+                                  color: const Color(0xFFB91C1C),
+                                )
+                              : null,
+                        ),
+                      );
+                    })
                     .toList(),
                 onChanged: _busy.isNotEmpty ? null : (v) => setState(() => _vendorId = v),
                 decoration: InputDecoration(

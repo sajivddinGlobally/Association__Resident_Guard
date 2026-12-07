@@ -12,6 +12,9 @@ import 'package:property_association_or_resident/AssociationScreen/Auth/terms_an
 import 'package:property_association_or_resident/Core/AuthService/AuthServiceProvider.dart';
 import 'package:property_association_or_resident/Core/Constant/appColor.dart';
 import 'package:property_association_or_resident/Core/Utils/showMessage.dart';
+import 'package:property_association_or_resident/Core/AuthService/OtpApi.dart';
+import 'package:property_association_or_resident/Core/widgets/register_phone_otp.dart';
+import 'package:dio/dio.dart';
 import 'package:property_association_or_resident/ResidentScreen/ResidentLoginScreen.dart';
 
 class RegisterScreen extends ConsumerStatefulWidget {
@@ -33,6 +36,139 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   bool isLoading = false;
   String? complexId;
 
+  // OTP form ke andar (5 Dec 2026): India (+91) = Mobile + Email dono, bahar ka number = sirf Email
+  String? _verifyToken;
+  String? _verifiedPhone;
+  String? _emailToken;
+  String? _verifiedEmail;
+  final TextEditingController dialCodeController = TextEditingController(text: "+91");
+  final GlobalKey<RegisterPhoneOtpState> _otpKey =
+      GlobalKey<RegisterPhoneOtpState>();
+  final GlobalKey<RegisterPhoneOtpState> _emailOtpKey =
+      GlobalKey<RegisterPhoneOtpState>();
+
+  bool get _isIndia => OtpApi.isIndiaCode(dialCodeController.text);
+
+  bool _phoneVerifiedNow() {
+    if (!_isIndia) return true;
+    final p = OtpApi.normalizePhone(mobileController.text.trim());
+    return p != null && _verifyToken != null && _verifiedPhone == p;
+  }
+
+  bool _emailVerifiedNow() {
+    final e = OtpApi.normalizeEmail(emailController.text);
+    return e != null && _emailToken != null && _verifiedEmail == e;
+  }
+
+  bool _formFilled() =>
+      nameController.text.trim().isNotEmpty &&
+      emailController.text.trim().isNotEmpty &&
+      passwordController.text.isNotEmpty &&
+      confirmPasswordController.text.isNotEmpty &&
+      associationAgreeTerms;
+
+  /// Ek verify hua: baaki bhi verified + form bhara -> account bana do
+  void _afterVerify(String what) {
+    if (!_phoneVerifiedNow() || !_emailVerifiedNow()) {
+      final pending = !_emailVerifiedNow() ? "email" : "mobile number";
+      showSuccessSnackBar("$what verified. Please verify your $pending too.");
+      return;
+    }
+    if (_formFilled()) {
+      _createAccount(fromVerify: true);
+    } else {
+      showSuccessSnackBar("$what verified. Please complete the form and tap Register.");
+    }
+  }
+
+  /// Register: form + terms + verified (India: mobile + email, bahar: email) -> account
+  Future<void> _createAccount({bool fromVerify = false}) async {
+    if (isLoading) return;
+    if (!_formKey.currentState!.validate()) {
+      if (fromVerify) {
+        showSuccessSnackBar("Verified. Please complete the form and tap Register.");
+      }
+      return;
+    }
+    if (!associationAgreeTerms) {
+      if (fromVerify) {
+        showSuccessSnackBar("Verified. Please accept the terms and tap Register.");
+      } else {
+        showErrorSnackBar(
+          "Please agree to the Terms & Conditions and Privacy Policy",
+        );
+      }
+      return;
+    }
+    final phoneForServer = OtpApi.phoneForServer(dialCodeController.text, mobileController.text.trim());
+    if (phoneForServer == null) {
+      showErrorSnackBar("Please enter a valid mobile number with country code");
+      return;
+    }
+    if (!_phoneVerifiedNow()) {
+      showErrorSnackBar("Please verify your mobile number first (tap Verify)");
+      return;
+    }
+    if (!_emailVerifiedNow()) {
+      showErrorSnackBar("Please verify your email first (tap Verify)");
+      return;
+    }
+    try {
+      setState(() {
+        isLoading = true;
+      });
+      final service = ref.read(authServiceProvider);
+      final response = await service.register(
+        name: nameController.text.trim(),
+        email: emailController.text.trim(),
+        phone: phoneForServer,
+        password: passwordController.text.trim(),
+        confirmPassword: confirmPasswordController.text.trim(),
+        complexId: (complexId == null || complexId!.isEmpty) ? null : complexId,
+        role: 'association_head',
+        address: locationController.text.trim(),
+        phoneVerifyToken: _isIndia ? _verifyToken : null,
+        emailVerifyToken: _emailToken,
+      );
+      if (response.status == true) {
+        _verifyToken = null;
+        _verifiedPhone = null;
+        _emailToken = null;
+        _verifiedEmail = null;
+        showSuccessSnackBar(response.message ?? "Success");
+        if (mounted) {
+          Navigator.pushAndRemoveUntil(
+            context,
+            CupertinoPageRoute(builder: (context) => AssociationLogin()),
+            (route) => false,
+          );
+        }
+      }
+    } catch (e) {
+      log(e.toString());
+      // Verification expire / match nahi -> us field par dobara Verify
+      if (e is DioException) {
+        final data = e.response?.data;
+        if (data is Map && data["otp_required"] == true) {
+          _verifyToken = null;
+          _verifiedPhone = null;
+          _otpKey.currentState?.reset();
+        }
+        if (data is Map && data["email_otp_required"] == true) {
+          _emailToken = null;
+          _verifiedEmail = null;
+          _emailOtpKey.currentState?.reset();
+        }
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          isLoading = false;
+        });
+      }
+    }
+  }
+
   final TextEditingController nameController = TextEditingController();
   final TextEditingController mobileController = TextEditingController();
   final TextEditingController emailController = TextEditingController();
@@ -47,6 +183,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   void dispose() {
     nameController.dispose();
     mobileController.dispose();
+    dialCodeController.dispose();
     emailController.dispose();
     associationController.dispose();
     locationController.dispose();
@@ -235,38 +372,114 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                           ),
                           SizedBox(height: 10.h),
                           fieldLabel("MOBILE NUMBER"),
-                          customTextField(
-                            controller: mobileController,
-                            hintText: "+91-00000-00000",
-                            keyboardType: TextInputType.phone,
-                            validator: (value) {
-                              if (value == null || value.isEmpty) {
-                                return "Please enter your mobile number";
-                              }
-                              if (!RegExp(r'^[0-9]{10}$').hasMatch(value)) {
-                                return "Please enter a valid 10-digit mobile number";
-                              }
-                              return null;
+                          // Phone ke aage Verify -> neeche OTP -> Verified (5 Dec 2026)
+                          RegisterPhoneOtp(
+                            key: _otpKey,
+                            hidden: !_isIndia,
+                            hiddenNote:
+                                "Mobile OTP is only for Indian (+91) numbers. For other countries, your email will be verified.",
+                            phoneController: mobileController,
+                            // Country code (+91 / +971 ...) + number
+                            phoneField: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                SizedBox(
+                                  width: 78.w,
+                                  child: TextFormField(
+                                    controller: dialCodeController,
+                                    keyboardType: TextInputType.phone,
+                                    maxLength: 5,
+                                    onChanged: (_) => setState(() {}),
+                                    validator: (v) {
+                                      final d = (v ?? "").replaceAll(RegExp(r'\D'), '');
+                                      return d.isEmpty ? "Code" : null;
+                                    },
+                                    style: GoogleFonts.outfit(
+                                      fontSize: 16.sp,
+                                      fontWeight: FontWeight.w600,
+                                      color: const Color(0xff101C16),
+                                    ),
+                                    decoration: InputDecoration(
+                                      isDense: true,
+                                      counterText: "",
+                                      contentPadding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 14.h),
+                                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(6.r)),
+                                      enabledBorder: OutlineInputBorder(
+                                        borderRadius: BorderRadius.circular(6.r),
+                                        borderSide: const BorderSide(color: Color.fromRGBO(16, 28, 22, 0.6)),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                SizedBox(width: 6.w),
+                                Expanded(
+                                  child: customTextField(
+                                    controller: mobileController,
+                                    hintText: "Mobile number",
+                                    keyboardType: TextInputType.phone,
+                                    validator: (value) {
+                                      if (value == null || value.isEmpty) {
+                                        return "Please enter your mobile number";
+                                      }
+                                      if (_isIndia && !RegExp(r'^[0-9]{10}$').hasMatch(value)) {
+                                        return "Please enter a valid 10-digit mobile number";
+                                      }
+                                      if (!_isIndia && !RegExp(r'^[0-9]{6,14}$').hasMatch(value)) {
+                                        return "Please enter a valid mobile number";
+                                      }
+                                      return null;
+                                    },
+                                  ),
+                                ),
+                              ],
+                            ),
+                            onVerified: (token, phone10) {
+                              setState(() {
+                                _verifyToken = token;
+                                _verifiedPhone = phone10;
+                              });
+                              _afterVerify("Mobile number");
                             },
+                            onUnverified: () => setState(() {
+                              _verifyToken = null;
+                              _verifiedPhone = null;
+                            }),
                           ),
                           SizedBox(height: 10.h),
 
                           fieldLabel("EMAIL ADDRESS"),
-                          customTextField(
-                            controller: emailController,
-                            hintText: "Enter Email address",
-                            keyboardType: TextInputType.emailAddress,
-                            validator: (value) {
-                              if (value == null || value.isEmpty) {
-                                return "Please enter your email address";
-                              }
-                              if (!RegExp(
-                                r'^[^@]+@[^@]+\.[^@]+',
-                              ).hasMatch(value)) {
-                                return "Please enter a valid email address";
-                              }
-                              return null;
+                          // Email ke aage Verify -> OTP email par -> Verified (5 Dec 2026)
+                          RegisterPhoneOtp(
+                            key: _emailOtpKey,
+                            isEmail: true,
+                            phoneController: emailController,
+                            phoneField: customTextField(
+                              controller: emailController,
+                              hintText: "Enter Email address",
+                              keyboardType: TextInputType.emailAddress,
+                              validator: (value) {
+                                if (value == null || value.isEmpty) {
+                                  return "Please enter your email address";
+                                }
+                                if (!RegExp(
+                                  r'^[^@]+@[^@]+\.[^@]+',
+                                ).hasMatch(value)) {
+                                  return "Please enter a valid email address";
+                                }
+                                return null;
+                              },
+                            ),
+                            onVerified: (token, email) {
+                              setState(() {
+                                _emailToken = token;
+                                _verifiedEmail = email;
+                              });
+                              _afterVerify("Email");
                             },
+                            onUnverified: () => setState(() {
+                              _emailToken = null;
+                              _verifiedEmail = null;
+                            }),
                           ),
                           SizedBox(height: 20.h),
                           sectionHeader(
@@ -623,66 +836,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                             child: ElevatedButton(
                               onPressed: isLoading
                                   ? null
-                                  : () async {
-                                      if (!_formKey.currentState!.validate()) {
-                                        return;
-                                      }
-                                      if (!associationAgreeTerms) {
-                                        showErrorSnackBar(
-                                          "Please agree to the Terms & Conditions and Privacy Policy",
-                                        );
-                                        return;
-                                      }
-                                      try {
-                                        setState(() {
-                                          isLoading = true;
-                                        });
-                                        final service = ref.read(
-                                          authServiceProvider,
-                                        );
-                                        final response = await service.register(
-                                          name: nameController.text.trim(),
-                                          email: emailController.text.trim(),
-                                          phone: mobileController.text.trim(),
-                                          password: passwordController.text
-                                              .trim(),
-                                          confirmPassword:
-                                              confirmPasswordController.text
-                                                  .trim(),
-                                          complexId:
-                                              (complexId == null ||
-                                                  complexId!.isEmpty)
-                                              ? null
-                                              : complexId,
-                                          role: 'association_head',
-                                          address: locationController.text
-                                              .trim(),
-                                        );
-                                        if (response.status == true) {
-                                          showSuccessSnackBar(
-                                            response.message ?? "Success",
-                                          );
-                                          if (context.mounted) {
-                                            Navigator.pushAndRemoveUntil(
-                                              context,
-                                              CupertinoPageRoute(
-                                                builder: (context) =>
-                                                    AssociationLogin(),
-                                              ),
-                                              (route) => false,
-                                            );
-                                          }
-                                        }
-                                      } catch (e) {
-                                        log(e.toString());
-                                      } finally {
-                                        if (mounted) {
-                                          setState(() {
-                                            isLoading = false;
-                                          });
-                                        }
-                                      }
-                                    },
+                                  : () => _createAccount(),
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: const Color(0xFF101C16),
                                 elevation: 0,

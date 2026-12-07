@@ -1802,6 +1802,8 @@ class AuthService {
     String?
     complexId, // optional: Association bina complex register kar sakti hai
     required String address,
+    String? phoneVerifyToken, // register form mein mobile OTP verify ka token (5 Dec 2026)
+    String? emailVerifyToken, // email OTP verify ka token (5 Dec 2026)
   }) async {
     try {
       final body = RegisterBodyModel(
@@ -1813,6 +1815,8 @@ class AuthService {
         confirmPassword: confirmPassword,
         complexId: complexId,
         address: address,
+        phoneVerifyToken: phoneVerifyToken,
+        emailVerifyToken: emailVerifyToken,
       );
       final response = await api.register(body);
       return response;

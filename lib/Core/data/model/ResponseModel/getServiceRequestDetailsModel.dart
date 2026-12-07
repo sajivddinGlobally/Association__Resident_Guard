@@ -1384,17 +1384,20 @@ class SrVendorOption {
     String? name;
     String? label;
     String? contact;
+    // Plan expired (5 Dec 2026): dropdown mein dikhta hai par select nahi hota
+    bool planExpired;
 
-    SrVendorOption({this.id, this.name, this.label, this.contact});
+    SrVendorOption({this.id, this.name, this.label, this.contact, this.planExpired = false});
 
     factory SrVendorOption.fromJson(Map<String, dynamic> json) => SrVendorOption(
         id: json["id"] is int ? json["id"] : int.tryParse("${json["id"] ?? ""}"),
         name: json["name"]?.toString(),
         label: json["label"]?.toString(),
         contact: json["contact"]?.toString(),
+        planExpired: json["plan_expired"] == true || json["disabled"] == true,
     );
 
-    Map<String, dynamic> toJson() => {"id": id, "name": name, "label": label, "contact": contact};
+    Map<String, dynamic> toJson() => {"id": id, "name": name, "label": label, "contact": contact, "plan_expired": planExpired};
 }
 
 class ActionButton {
