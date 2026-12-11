@@ -58,6 +58,8 @@ dependencies:
   open_filex: ^4.7.0
   fl_chart: ^1.2.0
   url_launcher: ^6.3.2
+  # Country code library (mobile number change / verify) - 9 Dec 2026
+  intl_phone_field: ^3.2.0
   mobile_scanner: ^7.4.2
   qr_flutter: ^4.1.0
   # Push notification (popup)

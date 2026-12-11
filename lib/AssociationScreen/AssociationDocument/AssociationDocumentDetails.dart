@@ -4,7 +4,6 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -675,55 +674,7 @@ class _AssociationDocumentDetailsState
                       ],
                     ),
                   ),
-                  if (data.data?.relatedDocuments != null &&
-                      data.data!.relatedDocuments!.isNotEmpty) ...[
-                    SizedBox(height: 20.w),
-                    Text(
-                      "Related Documents",
-                      style: GoogleFonts.outfit(
-                        fontWeight: FontWeight.w500,
-                        fontSize: 17.sp,
-                        color: AppColors.heading,
-                      ),
-                    ),
-                    SizedBox(height: 20.w),
-                    Container(
-                      decoration: BoxDecoration(
-                        border: Border.all(color: AppColors.heading),
-                        borderRadius: BorderRadius.circular(10.r),
-                      ),
-                      child: ListView.separated(
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        padding: EdgeInsets.zero,
-                        itemCount: data.data!.relatedDocuments!.length,
-                        separatorBuilder: (context, index) => const Divider(
-                          color: Color.fromRGBO(16, 28, 22, 0.5),
-                          height: 1,
-                        ),
-                        itemBuilder: (context, index) {
-                          final doc = data.data!.relatedDocuments![index];
-                          return _relatedDocument(
-                            title: doc.title ?? "N/A",
-                            subtitle: doc.subtitle ?? "N/A",
-                            onTap: () {
-                              if (doc.id != null) {
-                                Navigator.push(
-                                  context,
-                                  CupertinoPageRoute(
-                                    builder: (context) =>
-                                        AssociationDocumentDetails(
-                                          id: doc.id.toString(),
-                                        ),
-                                  ),
-                                );
-                              }
-                            },
-                          );
-                        },
-                      ),
-                    ),
-                  ],
+                  // Related Documents section association ke document se hata diya (9 Dec 2026)
                   SizedBox(height: 20.h),
                 ],
               ),
@@ -1003,80 +954,6 @@ class _AssociationDocumentDetailsState
             ),
           ),
         ],
-      ),
-    );
-  }
-
-  Widget _relatedDocument({
-    required String title,
-    required String subtitle,
-    VoidCallback? onTap,
-  }) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(10.r),
-      child: Padding(
-        padding: EdgeInsets.only(
-          left: 16.w,
-          right: 16.w,
-          top: 12.h,
-          bottom: 12.h,
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 37.w,
-              height: 37.h,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(3.r),
-                border: Border.all(color: const Color(0xFF000000), width: 1.w),
-              ),
-              child: Center(
-                child: Icon(
-                  Icons.description_outlined,
-                  size: 20.sp,
-                  color: const Color(0xFF000000),
-                ),
-              ),
-            ),
-            SizedBox(width: 11.w),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: GoogleFonts.outfit(
-                      fontSize: 17.sp,
-                      fontWeight: FontWeight.w500,
-                      color: const Color(0xFF000000),
-                      letterSpacing: -0.2,
-                    ),
-                  ),
-                  Text(
-                    subtitle,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: GoogleFonts.outfit(
-                      fontSize: 14.sp,
-                      fontWeight: FontWeight.w500,
-                      color: const Color.fromRGBO(0, 0, 0, 0.6),
-                      letterSpacing: -0.3,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            SizedBox(width: 8.w),
-            Icon(
-              Icons.arrow_forward_ios,
-              color: const Color(0xFF2A2933),
-              size: 20.sp,
-            ),
-          ],
-        ),
       ),
     );
   }

@@ -14,6 +14,7 @@ import 'package:property_association_or_resident/Core/Constant/appColor.dart';
 import 'package:property_association_or_resident/Core/Utils/showMessage.dart';
 import 'package:property_association_or_resident/Core/AuthService/OtpApi.dart';
 import 'package:property_association_or_resident/Core/widgets/register_phone_otp.dart';
+import 'package:property_association_or_resident/Core/widgets/country_code_picker_box.dart';
 import 'package:dio/dio.dart';
 import 'package:property_association_or_resident/ResidentScreen/ResidentLoginScreen.dart';
 
@@ -383,33 +384,12 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                             phoneField: Row(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                SizedBox(
-                                  width: 78.w,
-                                  child: TextFormField(
-                                    controller: dialCodeController,
-                                    keyboardType: TextInputType.phone,
-                                    maxLength: 5,
-                                    onChanged: (_) => setState(() {}),
-                                    validator: (v) {
-                                      final d = (v ?? "").replaceAll(RegExp(r'\D'), '');
-                                      return d.isEmpty ? "Code" : null;
-                                    },
-                                    style: GoogleFonts.outfit(
-                                      fontSize: 16.sp,
-                                      fontWeight: FontWeight.w600,
-                                      color: const Color(0xff101C16),
-                                    ),
-                                    decoration: InputDecoration(
-                                      isDense: true,
-                                      counterText: "",
-                                      contentPadding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 14.h),
-                                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(6.r)),
-                                      enabledBorder: OutlineInputBorder(
-                                        borderRadius: BorderRadius.circular(6.r),
-                                        borderSide: const BorderSide(color: Color.fromRGBO(16, 28, 22, 0.6)),
-                                      ),
-                                    ),
-                                  ),
+                                // Country code library (9 Dec 2026): flag + search ke saath list
+                                CountryCodePickerBox(
+                                  controller: dialCodeController,
+                                  width: 100.w,
+                                  height: 50.h,
+                                  onChanged: (_) => setState(() {}),
                                 ),
                                 SizedBox(width: 6.w),
                                 Expanded(
