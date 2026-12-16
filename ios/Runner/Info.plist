@@ -49,6 +49,8 @@
 	<array>
 		<string>remote-notification</string>
 	</array>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Allow saving your society payment QR code to Photos.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Camera access is required to scan visitor pass QR codes.</string>
 	<!-- Razorpay: UPI apps khul sakein -->

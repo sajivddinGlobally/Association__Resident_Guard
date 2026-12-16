@@ -18,7 +18,7 @@ class AssociationEventsListScreen extends StatefulWidget {
       _AssociationEventsListScreenState();
 }
 
-const String _kApiBase = 'https://admin.ascentpms.care/api/v1';
+const String _kApiBase = 'https://admin.ascentpms.care/rahhul/api/v1';
 
 class _AssociationEventsListScreenState
     extends State<AssociationEventsListScreen> {
@@ -72,7 +72,8 @@ class _AssociationEventsListScreenState
       if (data is Map && data['message'] != null) {
         return data['message'].toString();
       }
-      if (e.response == null) return "No internet connection. Please try again.";
+      if (e.response == null)
+        return "No internet connection. Please try again.";
     }
     return fallback;
   }
@@ -160,7 +161,10 @@ class _AssociationEventsListScreenState
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: Text("No", style: GoogleFonts.outfit(color: AppColors.heading)),
+            child: Text(
+              "No",
+              style: GoogleFonts.outfit(color: AppColors.heading),
+            ),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
@@ -303,9 +307,7 @@ class _AssociationEventsListScreenState
             else if (_error != null)
               _emptyBox(_error!, showRetry: true)
             else if (shown.isEmpty)
-              _emptyBox(
-                _showUpcoming ? "No upcoming events" : "No past events",
-              )
+              _emptyBox(_showUpcoming ? "No upcoming events" : "No past events")
             else
               ...shown.map(_eventCard),
           ],
@@ -407,8 +409,8 @@ class _AssociationEventsListScreenState
 
   Widget _eventCard(Map<String, dynamic> ev) {
     final id = int.tryParse(ev['id']?.toString() ?? '');
-    final typeLabel =
-        (ev['event_type_label'] ?? ev['event_type'] ?? 'Meeting').toString();
+    final typeLabel = (ev['event_type_label'] ?? ev['event_type'] ?? 'Meeting')
+        .toString();
     final desc = (ev['description'] ?? '').toString().trim();
 
     return Container(

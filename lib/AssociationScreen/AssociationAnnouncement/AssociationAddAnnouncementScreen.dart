@@ -60,7 +60,7 @@ class _AssociationAddAnnouncementScreenState
       final service = ref.read(authServiceProvider);
 
       // Calling the Add Announcement API:
-      // POST: https://admin.ascentpms.care/api/v1/committee/announcements
+      // POST: admin.ascentpms.care/rahhul/api/v1/committee/announcements
       final response = await service.addAnnouncement(
         title: _titleController.text.trim(),
         message: _messageController.text.trim(),

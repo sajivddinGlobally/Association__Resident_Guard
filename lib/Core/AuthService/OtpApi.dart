@@ -7,7 +7,7 @@ import 'AuthServiceProvider.dart';
 /// Seedha dio se call (Retrofit .g.dart regenerate nahi karna padta).
 /// Error aaye to dio interceptor (preety.dio.dart) khud snackbar dikhata hai,
 /// isliye screens mein sirf loading band karna hai.
-const String kOtpApiBase = "https://admin.ascentpms.care/api/v1";
+const String kOtpApiBase = "https://admin.ascentpms.care/rahhul/api/v1";
 
 class OtpApi {
   final Dio dio;
@@ -41,7 +41,10 @@ class OtpApi {
     return "+$full";
   }
 
-  Future<Map<String, dynamic>> _post(String path, Map<String, dynamic> body) async {
+  Future<Map<String, dynamic>> _post(
+    String path,
+    Map<String, dynamic> body,
+  ) async {
     final res = await dio.post("$kOtpApiBase$path", data: body);
     final data = res.data;
     if (data is Map) return Map<String, dynamic>.from(data);
@@ -59,8 +62,10 @@ class OtpApi {
   Future<Map<String, dynamic>> registerEmailSendOtp(String email) =>
       _post("/auth/register/email/send-otp", {"email": email});
 
-  Future<Map<String, dynamic>> registerEmailVerifyOtp(String email, String otp) =>
-      _post("/auth/register/email/verify-otp", {"email": email, "otp": otp});
+  Future<Map<String, dynamic>> registerEmailVerifyOtp(
+    String email,
+    String otp,
+  ) => _post("/auth/register/email/verify-otp", {"email": email, "otp": otp});
 
   // ---------------- Profile: mobile number change (login zaroori, 4 Dec 2026) ----------------
   /// Naye number par OTP (bahar ka number "+971..." ho to OTP account ki email par jaata hai)
@@ -88,19 +93,19 @@ class OtpApi {
     int? userId,
     required String newPassword,
     required String confirmPassword,
-  }) =>
-      _post("/auth/reset-password", {
-        "phone": phone,
-        "reset_token": resetToken,
-        if (userId != null) "user_id": userId,
-        "new_password": newPassword,
-        "confirm_password": confirmPassword,
-      });
+  }) => _post("/auth/reset-password", {
+    "phone": phone,
+    "reset_token": resetToken,
+    if (userId != null) "user_id": userId,
+    "new_password": newPassword,
+    "confirm_password": confirmPassword,
+  });
 }
 
 /// Response ke "data" map se value nikaalne ke chhote helpers
-Map<String, dynamic> otpData(Map<String, dynamic> res) =>
-    res["data"] is Map ? Map<String, dynamic>.from(res["data"]) : <String, dynamic>{};
+Map<String, dynamic> otpData(Map<String, dynamic> res) => res["data"] is Map
+    ? Map<String, dynamic>.from(res["data"])
+    : <String, dynamic>{};
 
 int otpInt(dynamic v, [int fallback = 0]) =>
     v is int ? v : int.tryParse("${v ?? ''}") ?? fallback;

@@ -1601,6 +1601,7 @@ import 'provider/getDefaulterListProvider.dart';
 import 'provider/getOutstandingPendingProvider.dart';
 import 'provider/maintenanceChargeStatusProvider.dart';
 import 'provider/maintananceChargesProvider.dart';
+import 'mmc/mmc_app_mode.dart';
 
 class DefaultersDetails extends ConsumerStatefulWidget {
   final String id;
@@ -2656,7 +2657,8 @@ class _DefaultersDetailsState extends ConsumerState<DefaultersDetails> {
               child: SizedBox(
                 height: 52.h,
                 child: OutlinedButton(
-                  onPressed: (_isSendingReminder || isPaid)
+                  // Association app sirf dekhne ke liye (reminder website se)
+                  onPressed: (_isSendingReminder || isPaid || kMmcAppReadOnly)
                       ? null
                       : () => _sendReminder(data),
                   style: OutlinedButton.styleFrom(
@@ -2786,6 +2788,29 @@ class _DefaultersDetailsState extends ConsumerState<DefaultersDetails> {
   /// Hamesha dikhne wala "Receive Payment" button (scroll karke dhoondhna nahi padta).
   Widget? _payBar(dynamic data) {
     if (data == null) return null;
+    // Association app sirf dekhne ke liye - payment website par record / verify hoti hai
+    if (kMmcAppReadOnly) {
+      return SafeArea(
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(20.w, 8.h, 20.w, 12.h),
+          child: Container(
+            padding: EdgeInsets.all(12.w),
+            decoration: BoxDecoration(
+              color: const Color(0xFFFFFBEB),
+              borderRadius: BorderRadius.circular(10.r),
+              border: Border.all(color: const Color(0xFFFDE68A)),
+            ),
+            child: Text(
+              kMmcWebsiteNote,
+              style: GoogleFonts.outfit(
+                fontSize: 12.5.sp,
+                color: const Color(0xFF92400E),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
     final num balance = data.unitCard?.balanceAmount ?? 1;
     final bool settled = balance <= 0;
     return SafeArea(

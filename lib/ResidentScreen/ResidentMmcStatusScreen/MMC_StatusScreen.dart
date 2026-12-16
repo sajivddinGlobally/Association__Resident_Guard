@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:property_association_or_resident/AssociationScreen/MantenanceCharges/mmc/mmcPay/mmc_bills_screen.dart';
 import 'package:property_association_or_resident/Core/Constant/appColor.dart';
 import 'package:property_association_or_resident/Core/Utils/showMessage.dart';
 import 'package:property_association_or_resident/ResidentScreen/Model/ResidentMmcStatusResModel.dart';
@@ -187,6 +188,13 @@ class _MmcStatusscreenState extends ConsumerState<MmcStatusscreen> {
                     ),
 
                   SizedBox(height: 18.h),
+
+                  // MMC pay button - bill ho tabhi (November + December jaise saare bakaya bills
+                  // MmcBillsScreen mein dikhte hain, kisi ka bhi payment submit ho sakta hai)
+                  if (!hasNoBill) ...[
+                    _buildMmcPayButton(context),
+                    SizedBox(height: 20.h),
+                  ],
 
                   // // 4. Current Month Action Buttons (Receipt / Share if paid)
                   // if (isCurrentMonthPaid) ...[
@@ -1201,6 +1209,42 @@ class _MmcStatusscreenState extends ConsumerState<MmcStatusscreen> {
     ref.invalidate(residentDashboardProvider);
   }
 
+  // MMC (Association billing): resident ke saare bills, payment details (QR / UPI / bank),
+  // "I have paid", payment status aur receipts - sab MmcBillsScreen mein
+  Widget _buildMmcPayButton(BuildContext context) {
+    return SizedBox(
+      width: double.infinity,
+      height: 50.h,
+      child: ElevatedButton.icon(
+        onPressed: () async {
+          await Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const MmcBillsScreen()),
+          );
+          if (!mounted) return;
+          ref.invalidate(residentMmcStatusProvider);
+          ref.invalidate(residentDashboardProvider);
+        },
+        icon: Icon(Icons.qr_code_2_rounded, size: 20.sp, color: Colors.white),
+        label: Text(
+          "Pay MMC / Payment Status",
+          style: GoogleFonts.outfit(
+            fontSize: 16.sp,
+            fontWeight: FontWeight.w600,
+            color: Colors.white,
+          ),
+        ),
+        style: ElevatedButton.styleFrom(
+          backgroundColor: const Color(0xFF101C16),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(8.r),
+          ),
+          elevation: 0,
+        ),
+      ),
+    );
+  }
+
   // --- Main Action Buttons (Pay Maintenance & History) ---
   Widget _buildMainActionButtons(
     BuildContext context, {
@@ -1220,6 +1264,8 @@ class _MmcStatusscreenState extends ConsumerState<MmcStatusscreen> {
 
     return Column(
       children: [
+        _buildMmcPayButton(context),
+        SizedBox(height: 12.h),
         if (isPayAvailable) ...[
           SizedBox(
             width: double.infinity,

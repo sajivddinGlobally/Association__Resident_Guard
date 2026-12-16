@@ -16,7 +16,8 @@ import 'package:property_association_or_resident/Core/Utils/showMessage.dart';
 ///   Remove marks      -> DELETE /committee/vendor-performance/{id}  (wapas "Not rated")
 
 const String _marksApi =
-    "https://admin.ascentpms.care/api/v1/committee/vendor-performance";
+    // "https://admin.ascentpms.care/rahhul/api/v1/committee/vendor-performance";
+    "https://admin.ascentpms.care/rahhul/api/v1/committee/vendor-performance";
 
 class MarkCriterion {
   final String key;

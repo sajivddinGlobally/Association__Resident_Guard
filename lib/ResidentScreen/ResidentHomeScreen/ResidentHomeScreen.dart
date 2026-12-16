@@ -1556,6 +1556,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:hive_flutter/hive_flutter.dart';
+import 'package:property_association_or_resident/AssociationScreen/MantenanceCharges/mmc/mmcPay/mmc_bill_popup.dart';
 import 'package:property_association_or_resident/Core/Constant/appColor.dart';
 import 'package:property_association_or_resident/ResidentScreen/RaiseComplaintScreen/RaiseComplaint.dart';
 import 'package:property_association_or_resident/ResidentScreen/ResidentServiceRequest/ResidentServiceRequestScreen.dart';
@@ -1586,6 +1587,15 @@ class ResidentBottomNavBar extends StatefulWidget {
 
 class _ResidentBottomNavBarState extends State<ResidentBottomNavBar> {
   int selectedBottomIndex = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    // MMC (Association billing): baaki bill ho to app khulte hi popup (ek bill - din mein ek baar)
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) MmcBillPopup.checkAndShow(context);
+    });
+  }
 
   List<Widget> get pages => [
     Residenthomescreen(
@@ -1747,7 +1757,9 @@ class _ResidenthomescreenState extends ConsumerState<Residenthomescreen> {
         // Announcement screen khud "padh liya" mark karti hai
         await Navigator.push(
           context,
-          CupertinoPageRoute(builder: (_) => const ResidentAnnouncementScreen()),
+          CupertinoPageRoute(
+            builder: (_) => const ResidentAnnouncementScreen(),
+          ),
         );
         ref.invalidate(residentDashboardProvider);
       },
@@ -1768,7 +1780,11 @@ class _ResidenthomescreenState extends ConsumerState<Residenthomescreen> {
                 color: const Color(0xFFDC2626),
                 borderRadius: BorderRadius.circular(10.r),
               ),
-              child: Icon(Icons.campaign_rounded, color: Colors.white, size: 22.sp),
+              child: Icon(
+                Icons.campaign_rounded,
+                color: Colors.white,
+                size: 22.sp,
+              ),
             ),
             SizedBox(width: 12.w),
             Expanded(
@@ -1806,7 +1822,11 @@ class _ResidenthomescreenState extends ConsumerState<Residenthomescreen> {
                 ],
               ),
             ),
-            Icon(Icons.chevron_right_rounded, color: const Color(0xFFB91C1C), size: 24.sp),
+            Icon(
+              Icons.chevron_right_rounded,
+              color: const Color(0xFFB91C1C),
+              size: 24.sp,
+            ),
           ],
         ),
       ),
@@ -1950,7 +1970,8 @@ class _ResidenthomescreenState extends ConsumerState<Residenthomescreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   // Naya announcement aaya aur padha nahi -> laal patti (notification miss ho jaaye to bhi dikhe)
-                  if ((data.data?.header?.unreadAnnouncementsCount ?? 0) > 0) ...[
+                  if ((data.data?.header?.unreadAnnouncementsCount ?? 0) >
+                      0) ...[
                     _unreadAnnouncementBanner(
                       data.data!.header!.unreadAnnouncementsCount ?? 0,
                       data.data!.header!.latestUnreadAnnouncement,

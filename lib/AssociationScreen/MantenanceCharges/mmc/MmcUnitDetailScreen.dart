@@ -11,6 +11,7 @@ import '../provider/getOutstandingPendingProvider.dart';
 import '../provider/maintananceChargesProvider.dart';
 import '../provider/maintenanceChargeStatusProvider.dart';
 import 'mmc_ui.dart';
+import 'mmc_app_mode.dart';
 
 /// Unit Detail - SIRF is flat ka hisaab (society ka collection yahan nahi):
 /// kitna Outstanding, kaun se mahine baaki, saari payments + receipt.
@@ -220,7 +221,8 @@ class _MmcUnitDetailScreenState extends ConsumerState<MmcUnitDetailScreen> {
                 ],
               ),
             ),
-            if (reminderId != null) ...[
+            // Association app sirf dekhne ke liye (reminder website se)
+            if (reminderId != null && !kMmcAppReadOnly) ...[
               SizedBox(height: 14.h),
               SizedBox(
                 width: double.infinity,
@@ -426,26 +428,29 @@ class _MmcUnitDetailScreenState extends ConsumerState<MmcUnitDetailScreen> {
                         mmcStr(b["formatted_balance"]),
                         style: mmcText(16, weight: FontWeight.w700),
                       ),
-                      SizedBox(height: 8.h),
-                      SizedBox(
-                        height: 40.h,
-                        child: ElevatedButton(
-                          onPressed: () => _showReceiveSheet(d, b),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: MmcColors.gold,
-                            foregroundColor: MmcColors.dark,
-                            elevation: 0,
-                            padding: EdgeInsets.symmetric(horizontal: 14.w),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(10.r),
+                      // Association app sirf dekhne ke liye - payment website par record / verify hoti hai
+                      if (!kMmcAppReadOnly) ...[
+                        SizedBox(height: 8.h),
+                        SizedBox(
+                          height: 40.h,
+                          child: ElevatedButton(
+                            onPressed: () => _showReceiveSheet(d, b),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: MmcColors.gold,
+                              foregroundColor: MmcColors.dark,
+                              elevation: 0,
+                              padding: EdgeInsets.symmetric(horizontal: 14.w),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(10.r),
+                              ),
+                            ),
+                            child: Text(
+                              "Receive",
+                              style: mmcText(14, weight: FontWeight.w700),
                             ),
                           ),
-                          child: Text(
-                            "Receive",
-                            style: mmcText(14, weight: FontWeight.w700),
-                          ),
                         ),
-                      ),
+                      ],
                     ],
                   ),
                 ],
@@ -672,7 +677,8 @@ class _MmcUnitDetailScreenState extends ConsumerState<MmcUnitDetailScreen> {
                         ),
                       ),
                       // Poora paid ho to Update Paid nahi (paid kam nahi hota - galti Admin theek karega)
-                      if (mmcInt(r["id"]) != null &&
+                      if (!kMmcAppReadOnly &&
+                          mmcInt(r["id"]) != null &&
                           bal > 0 &&
                           r["can_update"] != false)
                         TextButton(

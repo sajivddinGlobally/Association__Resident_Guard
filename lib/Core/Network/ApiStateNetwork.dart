@@ -105,7 +105,8 @@ import '../data/model/ResponseModel/editProfileResModel.dart';
 
 part 'ApiStateNetwork.g.dart';
 
-@RestApi(baseUrl: "https://admin.ascentpms.care")
+// @RestApi(baseUrl: "https://admin.ascentpms.care/rahhul")
+@RestApi(baseUrl: "https://admin.ascentpms.care/rahhul")
 // @RestApi(baseUrl: "https://realestate.gwsstaging.com")
 abstract class ApiStateNetwork {
   factory ApiStateNetwork(Dio dio, {String baseUrl}) = _ApiStateNetwork;

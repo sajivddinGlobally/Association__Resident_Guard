@@ -13,7 +13,7 @@ import 'package:property_association_or_resident/Core/Utils/showMessage.dart';
 ///  GET  /committee/inventory/requests?status=open|resolved|rejected|all
 ///  POST /committee/inventory/requests/{id}/resolve  { status: resolved|rejected, note }
 const String _invBase =
-    "https://admin.ascentpms.care/api/v1/committee/inventory/requests";
+    "https://admin.ascentpms.care/rahhul/api/v1/committee/inventory/requests";
 
 String _errMsg(Object e, String fallback) {
   if (e is DioException) {
