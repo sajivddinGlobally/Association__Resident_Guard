@@ -11,6 +11,7 @@ import 'package:property_association_or_resident/AssociationScreen/AssociationSe
 import '../../Core/AuthService/AuthServiceProvider.dart';
 import '../../Core/Constant/appColor.dart';
 import '../../Core/Utils/showMessage.dart';
+import '../../Core/widgets/area_type_selector.dart';
 import 'package:property_association_or_resident/AssociationScreen/AssociationProperty/Provider/getPropeertyUnitListProvider.dart';
 
 class CreateServiceRequest extends ConsumerStatefulWidget {
@@ -34,6 +35,8 @@ class _CreateServiceRequestState extends ConsumerState<CreateServiceRequest> {
   DateTime? selectedDate;
   TimeOfDay? selectedTime;
   int? selectedPropertyId;
+  // Area Type (17 Dec 2026): Inside House -> unit chunni zaroori, Common Area -> unit nahi (society ka common area)
+  String areaType = AreaTypeSelector.insideHouse;
 
   final List<String> categories = [
     "Cleaning",
@@ -431,31 +434,119 @@ class _CreateServiceRequestState extends ConsumerState<CreateServiceRequest> {
               ),
               SizedBox(height: 16.h),
 
-              Text(
-                "Property / Unit",
-                style: GoogleFonts.outfit(
-                  fontSize: 17.sp,
-                  fontWeight: FontWeight.w500,
-                  color: const Color(0xFF101C16),
-                  letterSpacing: -0.3,
-                ),
+              AreaTypeSelector(
+                value: areaType,
+                onChanged: (val) {
+                  setState(() {
+                    areaType = val;
+                    // Common Area par unit nahi hoti - chuni hui unit hata do
+                    if (val == AreaTypeSelector.commonArea) {
+                      selectedPropertyId = null;
+                    }
+                  });
+                },
               ),
-              SizedBox(height: 10.h),
-              unitsAsync.when(
-                data: (unitData) {
-                  final units = unitData.data?.flattenedUnits ?? [];
-                  final seenIds = <int>{};
-                  final uniqueUnits = units
-                      .where((u) => u.id != null && seenIds.add(u.id!))
-                      .toList();
 
-                  final bool isValidSelection = selectedPropertyId == null ||
-                      uniqueUnits.any((u) => u.id == selectedPropertyId);
-                  final currentVal = isValidSelection ? selectedPropertyId : null;
+              // Select Unit sirf "Inside Flat / House" par
+              if (areaType == AreaTypeSelector.insideHouse) ...[
+                SizedBox(height: 16.h),
+                Text(
+                  "Property / Unit *",
+                  style: GoogleFonts.outfit(
+                    fontSize: 17.sp,
+                    fontWeight: FontWeight.w500,
+                    color: const Color(0xFF101C16),
+                    letterSpacing: -0.3,
+                  ),
+                ),
+                SizedBox(height: 10.h),
+                unitsAsync.when(
+                  data: (unitData) {
+                    final units = unitData.data?.flattenedUnits ?? [];
+                    final seenIds = <int>{};
+                    final uniqueUnits = units
+                        .where((u) => u.id != null && seenIds.add(u.id!))
+                        .toList();
 
-                  return Container(
+                    final bool isValidSelection =
+                        selectedPropertyId == null ||
+                        uniqueUnits.any((u) => u.id == selectedPropertyId);
+                    final currentVal = isValidSelection
+                        ? selectedPropertyId
+                        : null;
+
+                    return Container(
+                      height: 48.h,
+                      width: double.infinity,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(4.r),
+                        border: Border.all(
+                          color: const Color(0xFF101C16),
+                          width: 1.w,
+                        ),
+                      ),
+                      padding: EdgeInsets.only(left: 15.w, right: 15.w),
+                      child: DropdownButtonHideUnderline(
+                        child: DropdownButton<int?>(
+                          value: currentVal,
+                          isExpanded: true,
+                          hint: Text(
+                            "Select Property / Unit",
+                            style: GoogleFonts.outfit(
+                              fontSize: 16.sp,
+                              fontWeight: FontWeight.w500,
+                              color: const Color.fromARGB(153, 42, 41, 51),
+                              letterSpacing: -0.3,
+                            ),
+                          ),
+                          icon: Icon(
+                            Icons.keyboard_arrow_down,
+                            size: 20.sp,
+                            color: const Color.fromARGB(153, 42, 41, 51),
+                          ),
+                          dropdownColor: Colors.white,
+                          items: [
+                            ...uniqueUnits.map((u) {
+                              String label =
+                                  u.unitNumber ?? u.badge ?? "Unit ${u.id}";
+                              if (u.block != null && u.block!.isNotEmpty) {
+                                label += " · ${u.block}";
+                              }
+                              if (u.propertyOwner != null &&
+                                  u.propertyOwner!.isNotEmpty &&
+                                  u.propertyOwner != "Unassigned") {
+                                label += " (${u.propertyOwner})";
+                              }
+                              return DropdownMenuItem<int?>(
+                                value: u.id,
+                                child: Text(
+                                  label,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: GoogleFonts.outfit(
+                                    fontSize: 16.sp,
+                                    fontWeight: FontWeight.w500,
+                                    color: const Color(0xFF101C16),
+                                    letterSpacing: -0.3,
+                                  ),
+                                ),
+                              );
+                            }),
+                          ],
+                          onChanged: (val) {
+                            setState(() {
+                              selectedPropertyId = val;
+                            });
+                          },
+                        ),
+                      ),
+                    );
+                  },
+                  loading: () => Container(
                     height: 48.h,
                     width: double.infinity,
+                    padding: EdgeInsets.symmetric(horizontal: 14.w),
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(4.r),
@@ -464,122 +555,43 @@ class _CreateServiceRequestState extends ConsumerState<CreateServiceRequest> {
                         width: 1.w,
                       ),
                     ),
-                    padding: EdgeInsets.only(left: 15.w, right: 15.w),
-                    child: DropdownButtonHideUnderline(
-                      child: DropdownButton<int?>(
-                        value: currentVal,
-                        isExpanded: true,
-                        hint: Text(
-                          "Society Common Area / All Units",
-                          style: GoogleFonts.outfit(
-                            fontSize: 16.sp,
-                            fontWeight: FontWeight.w500,
-                            color: const Color.fromARGB(153, 42, 41, 51),
-                            letterSpacing: -0.3,
+                    child: Row(
+                      children: [
+                        SizedBox(
+                          width: 16.w,
+                          height: 16.h,
+                          child: const CircularProgressIndicator(
+                            strokeWidth: 2,
                           ),
                         ),
-                        icon: Icon(
-                          Icons.keyboard_arrow_down,
-                          size: 20.sp,
-                          color: const Color.fromARGB(153, 42, 41, 51),
+                        SizedBox(width: 10.w),
+                        Text(
+                          "Loading property units...",
+                          style: GoogleFonts.outfit(fontSize: 14.sp),
                         ),
-                        dropdownColor: Colors.white,
-                        items: [
-                          DropdownMenuItem<int?>(
-                            value: null,
-                            child: Text(
-                              "Society Common Area / All Units",
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: GoogleFonts.outfit(
-                                fontSize: 16.sp,
-                                fontWeight: FontWeight.w500,
-                                color: const Color(0xFF101C16),
-                                letterSpacing: -0.3,
-                              ),
-                            ),
-                          ),
-                          ...uniqueUnits.map((u) {
-                            String label = u.unitNumber ?? u.badge ?? "Unit ${u.id}";
-                            if (u.block != null && u.block!.isNotEmpty) {
-                              label += " · ${u.block}";
-                            }
-                            if (u.propertyOwner != null &&
-                                u.propertyOwner!.isNotEmpty &&
-                                u.propertyOwner != "Unassigned") {
-                              label += " (${u.propertyOwner})";
-                            }
-                            return DropdownMenuItem<int?>(
-                              value: u.id,
-                              child: Text(
-                                label,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: GoogleFonts.outfit(
-                                  fontSize: 16.sp,
-                                  fontWeight: FontWeight.w500,
-                                  color: const Color(0xFF101C16),
-                                  letterSpacing: -0.3,
-                                ),
-                              ),
-                            );
-                          }),
-                        ],
-                        onChanged: (val) {
-                          setState(() {
-                            selectedPropertyId = val;
-                          });
-                        },
-                      ),
-                    ),
-                  );
-                },
-                loading: () => Container(
-                  height: 48.h,
-                  width: double.infinity,
-                  padding: EdgeInsets.symmetric(horizontal: 14.w),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(4.r),
-                    border: Border.all(
-                      color: const Color(0xFF101C16),
-                      width: 1.w,
+                      ],
                     ),
                   ),
-                  child: Row(
-                    children: [
-                      SizedBox(
-                        width: 16.w,
-                        height: 16.h,
-                        child: const CircularProgressIndicator(strokeWidth: 2),
+                  error: (_, __) => Container(
+                    height: 48.h,
+                    width: double.infinity,
+                    padding: EdgeInsets.symmetric(horizontal: 14.w),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(4.r),
+                      border: Border.all(
+                        color: const Color(0xFF101C16),
+                        width: 1.w,
                       ),
-                      SizedBox(width: 10.w),
-                      Text(
-                        "Loading property units...",
-                        style: GoogleFonts.outfit(fontSize: 14.sp),
-                      ),
-                    ],
+                    ),
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      "Unable to load units",
+                      style: GoogleFonts.outfit(fontSize: 14.sp),
+                    ),
                   ),
                 ),
-                error: (_, __) => Container(
-                  height: 48.h,
-                  width: double.infinity,
-                  padding: EdgeInsets.symmetric(horizontal: 14.w),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(4.r),
-                    border: Border.all(
-                      color: const Color(0xFF101C16),
-                      width: 1.w,
-                    ),
-                  ),
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    "Society Common Area / All Units",
-                    style: GoogleFonts.outfit(fontSize: 14.sp),
-                  ),
-                ),
-              ),
+              ],
 
               SizedBox(height: 16.h),
               Text(
@@ -1014,6 +1026,12 @@ class _CreateServiceRequestState extends ConsumerState<CreateServiceRequest> {
                 height: 49.h,
                 child: ElevatedButton(
                   onPressed: () async {
+                    if (areaType == AreaTypeSelector.insideHouse &&
+                        (selectedPropertyId == null ||
+                            selectedPropertyId == 0)) {
+                      showErrorSnackBar("Please select a property / unit");
+                      return;
+                    }
                     if (selectedCategory == null) {
                       showErrorSnackBar("Please select a service category");
                       return;
@@ -1062,10 +1080,13 @@ class _CreateServiceRequestState extends ConsumerState<CreateServiceRequest> {
                     });
 
                     try {
+                      // Common Area: unit nahi bhejte (backend society ka common area ticket banata hai)
                       final int? resolvedPropertyId =
-                          (selectedPropertyId != null && selectedPropertyId != 0)
-                              ? selectedPropertyId
-                              : null;
+                          (areaType == AreaTypeSelector.insideHouse &&
+                              selectedPropertyId != null &&
+                              selectedPropertyId != 0)
+                          ? selectedPropertyId
+                          : null;
 
                       final service = ref.read(authServiceProvider);
                       await service.createServiceTicket(
@@ -1079,6 +1100,7 @@ class _CreateServiceRequestState extends ConsumerState<CreateServiceRequest> {
                         attachment: attachment,
                         type: "service_request",
                         propertyId: resolvedPropertyId,
+                        areaType: areaType,
                       );
                       ref.invalidate(getServiceRequestProvider);
                       if (context.mounted) {

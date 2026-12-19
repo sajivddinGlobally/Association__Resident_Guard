@@ -3371,6 +3371,8 @@ class AuthService {
     required String preferredTime,
     required String priority,
     MultipartFile? attachment,
+    // "inside_house" | "common_area" (17 Dec 2026). Na bheja to backend "inside_house" maanta hai (pehle jaisa).
+    String? areaType,
   }) async {
     final form = FormData.fromMap({
       'category': category,
@@ -3380,6 +3382,7 @@ class AuthService {
       'preferred_date': preferredDate,
       'preferred_time': preferredTime,
       'priority': priority.toLowerCase(),
+      if (areaType != null && areaType.isNotEmpty) 'area_type': areaType,
       if (attachment != null) 'attachment': attachment,
     });
     final res = await dio!.post("$_base/resident/service-requests", data: form);

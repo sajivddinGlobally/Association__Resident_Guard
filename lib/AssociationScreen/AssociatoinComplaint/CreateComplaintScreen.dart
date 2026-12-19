@@ -417,27 +417,218 @@ class _CreateComplaintScreenState extends ConsumerState<CreateComplaintScreen> {
               ),
               SizedBox(height: 16.h),
 
-              // Property / Unit (Optional)
-              _buildLabel("Property / Unit"),
+              Text(
+                "Issue Scope / Area",
+                style: GoogleFonts.outfit(
+                  fontSize: 19.sp,
+                  fontWeight: FontWeight.w500,
+                  color: AppColors.heading,
+                  letterSpacing: -0.2,
+                ),
+              ),
               SizedBox(height: 10.h),
-              unitsAsync.when(
-                data: (unitData) {
-                  final units = unitData.data?.flattenedUnits ?? [];
-                  final seenIds = <int>{};
-                  final uniqueUnits = units
-                      .where((u) => u.id != null && seenIds.add(u.id!))
-                      .toList();
+              Row(
+                children: [
+                  Expanded(
+                    child: GestureDetector(
+                      onTap: () {
+                        setState(() {
+                          areaType = "inside_house";
+                        });
+                      },
+                      child: Container(
+                        padding: EdgeInsets.symmetric(
+                          vertical: 12.h,
+                          horizontal: 10.w,
+                        ),
+                        decoration: BoxDecoration(
+                          // color: areaType == "inside_house"
+                          //     ? const Color(0xFFF9F5EC)
+                          //     : Colors.white,
+                          borderRadius: BorderRadius.circular(10.r),
+                          border: Border.all(
+                            color: areaType == "inside_house"
+                                ? const Color(0xFFB8860B)
+                                : const Color(0xFFD9D9D0),
+                            width: areaType == "inside_house" ? 1.6 : 1.0,
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text("🏠", style: TextStyle(fontSize: 20.sp)),
+                            SizedBox(width: 8.w),
+                            Flexible(
+                              child: Text(
+                                "Inside Flat / House",
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: GoogleFonts.outfit(
+                                  fontSize: 16.sp,
+                                  fontWeight: areaType == "inside_house"
+                                      ? FontWeight.w600
+                                      : FontWeight.w500,
+                                  color: areaType == "inside_house"
+                                      ? const Color(0xFF101C16)
+                                      : const Color(0xFF666666),
+                                  letterSpacing: -0.2,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  SizedBox(width: 12.w),
+                  Expanded(
+                    child: GestureDetector(
+                      onTap: () {
+                        setState(() {
+                          areaType = "common_area";
+                          // Common Area par unit nahi hoti - chuni hui unit hata do
+                          selectedPropertyId = null;
+                        });
+                      },
+                      child: Container(
+                        padding: EdgeInsets.symmetric(
+                          vertical: 12.h,
+                          horizontal: 10.w,
+                        ),
+                        decoration: BoxDecoration(
+                          // color: areaType == "common_area"
+                          //     ? const Color(0xFFF9F5EC)
+                          //     : Colors.white,
+                          borderRadius: BorderRadius.circular(10.r),
+                          border: Border.all(
+                            color: areaType == "common_area"
+                                ? const Color(0xFFB8860B)
+                                : const Color(0xFFD9D9D0),
+                            width: areaType == "common_area" ? 1.6 : 1.0,
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text("🏢", style: TextStyle(fontSize: 20.sp)),
+                            SizedBox(width: 8.w),
+                            Flexible(
+                              child: Text(
+                                "Common Area",
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: GoogleFonts.outfit(
+                                  fontSize: 16.sp,
+                                  fontWeight: areaType == "common_area"
+                                      ? FontWeight.w600
+                                      : FontWeight.w500,
+                                  color: areaType == "common_area"
+                                      ? const Color(0xFF101C16)
+                                      : const Color(0xFF666666),
+                                  letterSpacing: -0.2,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
 
-                  final bool isValidSelection =
-                      selectedPropertyId == null ||
-                      uniqueUnits.any((u) => u.id == selectedPropertyId);
-                  final currentVal = isValidSelection
-                      ? selectedPropertyId
-                      : null;
+              // Property / Unit - sirf "Inside Flat / House" par (17 Dec 2026)
+              if (areaType == "inside_house") ...[
+                SizedBox(height: 16.h),
+                _buildLabel("Property / Unit *"),
+                SizedBox(height: 10.h),
+                unitsAsync.when(
+                  data: (unitData) {
+                    final units = unitData.data?.flattenedUnits ?? [];
+                    final seenIds = <int>{};
+                    final uniqueUnits = units
+                        .where((u) => u.id != null && seenIds.add(u.id!))
+                        .toList();
 
-                  return Container(
+                    final bool isValidSelection =
+                        selectedPropertyId == null ||
+                        uniqueUnits.any((u) => u.id == selectedPropertyId);
+                    final currentVal = isValidSelection
+                        ? selectedPropertyId
+                        : null;
+
+                    return Container(
+                      height: 48.h,
+                      width: double.infinity,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(4.r),
+                        border: Border.all(
+                          color: const Color(0xFF101C16),
+                          width: 1.w,
+                        ),
+                      ),
+                      padding: EdgeInsets.only(left: 15.w, right: 15.w),
+                      child: DropdownButtonHideUnderline(
+                        child: DropdownButton<int?>(
+                          value: currentVal,
+                          isExpanded: true,
+                          hint: Text(
+                            "Select Property / Unit",
+                            style: GoogleFonts.outfit(
+                              fontSize: 16.sp,
+                              fontWeight: FontWeight.w500,
+                              color: const Color.fromARGB(153, 42, 41, 51),
+                              letterSpacing: -0.3,
+                            ),
+                          ),
+                          icon: Icon(
+                            Icons.keyboard_arrow_down,
+                            size: 20.sp,
+                            color: const Color.fromARGB(153, 42, 41, 51),
+                          ),
+                          dropdownColor: Colors.white,
+                          items: [
+                            ...uniqueUnits.map((u) {
+                              String label =
+                                  u.unitNumber ?? u.badge ?? "Unit ${u.id}";
+                              if (u.block != null && u.block!.isNotEmpty) {
+                                label += " · ${u.block}";
+                              }
+                              if (u.propertyOwner != null &&
+                                  u.propertyOwner!.isNotEmpty &&
+                                  u.propertyOwner != "Unassigned") {
+                                label += " (${u.propertyOwner})";
+                              }
+                              return DropdownMenuItem<int?>(
+                                value: u.id,
+                                child: Text(
+                                  label,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: GoogleFonts.outfit(
+                                    fontSize: 16.sp,
+                                    fontWeight: FontWeight.w500,
+                                    color: const Color(0xFF101C16),
+                                    letterSpacing: -0.3,
+                                  ),
+                                ),
+                              );
+                            }),
+                          ],
+                          onChanged: (val) {
+                            setState(() {
+                              selectedPropertyId = val;
+                            });
+                          },
+                        ),
+                      ),
+                    );
+                  },
+                  loading: () => Container(
                     height: 48.h,
                     width: double.infinity,
+                    padding: EdgeInsets.symmetric(horizontal: 14.w),
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(4.r),
@@ -446,123 +637,43 @@ class _CreateComplaintScreenState extends ConsumerState<CreateComplaintScreen> {
                         width: 1.w,
                       ),
                     ),
-                    padding: EdgeInsets.only(left: 15.w, right: 15.w),
-                    child: DropdownButtonHideUnderline(
-                      child: DropdownButton<int?>(
-                        value: currentVal,
-                        isExpanded: true,
-                        hint: Text(
-                          "Society Common Area / All Units",
-                          style: GoogleFonts.outfit(
-                            fontSize: 16.sp,
-                            fontWeight: FontWeight.w500,
-                            color: const Color.fromARGB(153, 42, 41, 51),
-                            letterSpacing: -0.3,
+                    child: Row(
+                      children: [
+                        SizedBox(
+                          width: 16.w,
+                          height: 16.h,
+                          child: const CircularProgressIndicator(
+                            strokeWidth: 2,
                           ),
                         ),
-                        icon: Icon(
-                          Icons.keyboard_arrow_down,
-                          size: 20.sp,
-                          color: const Color.fromARGB(153, 42, 41, 51),
+                        SizedBox(width: 10.w),
+                        Text(
+                          "Loading property units...",
+                          style: GoogleFonts.outfit(fontSize: 14.sp),
                         ),
-                        dropdownColor: Colors.white,
-                        items: [
-                          DropdownMenuItem<int?>(
-                            value: null,
-                            child: Text(
-                              "Society Common Area / All Units",
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: GoogleFonts.outfit(
-                                fontSize: 16.sp,
-                                fontWeight: FontWeight.w500,
-                                color: const Color(0xFF101C16),
-                                letterSpacing: -0.3,
-                              ),
-                            ),
-                          ),
-                          ...uniqueUnits.map((u) {
-                            String label =
-                                u.unitNumber ?? u.badge ?? "Unit ${u.id}";
-                            if (u.block != null && u.block!.isNotEmpty) {
-                              label += " · ${u.block}";
-                            }
-                            if (u.propertyOwner != null &&
-                                u.propertyOwner!.isNotEmpty &&
-                                u.propertyOwner != "Unassigned") {
-                              label += " (${u.propertyOwner})";
-                            }
-                            return DropdownMenuItem<int?>(
-                              value: u.id,
-                              child: Text(
-                                label,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: GoogleFonts.outfit(
-                                  fontSize: 16.sp,
-                                  fontWeight: FontWeight.w500,
-                                  color: const Color(0xFF101C16),
-                                  letterSpacing: -0.3,
-                                ),
-                              ),
-                            );
-                          }),
-                        ],
-                        onChanged: (val) {
-                          setState(() {
-                            selectedPropertyId = val;
-                          });
-                        },
-                      ),
-                    ),
-                  );
-                },
-                loading: () => Container(
-                  height: 48.h,
-                  width: double.infinity,
-                  padding: EdgeInsets.symmetric(horizontal: 14.w),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(4.r),
-                    border: Border.all(
-                      color: const Color(0xFF101C16),
-                      width: 1.w,
+                      ],
                     ),
                   ),
-                  child: Row(
-                    children: [
-                      SizedBox(
-                        width: 16.w,
-                        height: 16.h,
-                        child: const CircularProgressIndicator(strokeWidth: 2),
+                  error: (_, __) => Container(
+                    height: 48.h,
+                    width: double.infinity,
+                    padding: EdgeInsets.symmetric(horizontal: 14.w),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(4.r),
+                      border: Border.all(
+                        color: const Color(0xFF101C16),
+                        width: 1.w,
                       ),
-                      SizedBox(width: 10.w),
-                      Text(
-                        "Loading property units...",
-                        style: GoogleFonts.outfit(fontSize: 14.sp),
-                      ),
-                    ],
+                    ),
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      "Unable to load units",
+                      style: GoogleFonts.outfit(fontSize: 14.sp),
+                    ),
                   ),
                 ),
-                error: (_, __) => Container(
-                  height: 48.h,
-                  width: double.infinity,
-                  padding: EdgeInsets.symmetric(horizontal: 14.w),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(4.r),
-                    border: Border.all(
-                      color: const Color(0xFF101C16),
-                      width: 1.w,
-                    ),
-                  ),
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    "Society Common Area / All Units",
-                    style: GoogleFonts.outfit(fontSize: 14.sp),
-                  ),
-                ),
-              ),
+              ],
 
               SizedBox(height: 10.h),
               _buildLabel("Complaint Category *"),
@@ -639,125 +750,6 @@ class _CreateComplaintScreenState extends ConsumerState<CreateComplaintScreen> {
                     ),
                   ),
                 ),
-              ),
-
-              SizedBox(height: 15.h),
-              Text(
-                "Issue Scope / Area",
-                style: GoogleFonts.outfit(
-                  fontSize: 19.sp,
-                  fontWeight: FontWeight.w500,
-                  color: AppColors.heading,
-                  letterSpacing: -0.2,
-                ),
-              ),
-              SizedBox(height: 10.h),
-              Row(
-                children: [
-                  Expanded(
-                    child: GestureDetector(
-                      onTap: () {
-                        setState(() {
-                          areaType = "inside_house";
-                        });
-                      },
-                      child: Container(
-                        padding: EdgeInsets.symmetric(
-                          vertical: 12.h,
-                          horizontal: 10.w,
-                        ),
-                        decoration: BoxDecoration(
-                          // color: areaType == "inside_house"
-                          //     ? const Color(0xFFF9F5EC)
-                          //     : Colors.white,
-                          borderRadius: BorderRadius.circular(10.r),
-                          border: Border.all(
-                            color: areaType == "inside_house"
-                                ? const Color(0xFFB8860B)
-                                : const Color(0xFFD9D9D0),
-                            width: areaType == "inside_house" ? 1.6 : 1.0,
-                          ),
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Text("🏠", style: TextStyle(fontSize: 20.sp)),
-                            SizedBox(width: 8.w),
-                            Flexible(
-                              child: Text(
-                                "Inside Flat / House",
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: GoogleFonts.outfit(
-                                  fontSize: 16.sp,
-                                  fontWeight: areaType == "inside_house"
-                                      ? FontWeight.w600
-                                      : FontWeight.w500,
-                                  color: areaType == "inside_house"
-                                      ? const Color(0xFF101C16)
-                                      : const Color(0xFF666666),
-                                  letterSpacing: -0.2,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                  SizedBox(width: 12.w),
-                  Expanded(
-                    child: GestureDetector(
-                      onTap: () {
-                        setState(() {
-                          areaType = "common_area";
-                        });
-                      },
-                      child: Container(
-                        padding: EdgeInsets.symmetric(
-                          vertical: 12.h,
-                          horizontal: 10.w,
-                        ),
-                        decoration: BoxDecoration(
-                          // color: areaType == "common_area"
-                          //     ? const Color(0xFFF9F5EC)
-                          //     : Colors.white,
-                          borderRadius: BorderRadius.circular(10.r),
-                          border: Border.all(
-                            color: areaType == "common_area"
-                                ? const Color(0xFFB8860B)
-                                : const Color(0xFFD9D9D0),
-                            width: areaType == "common_area" ? 1.6 : 1.0,
-                          ),
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Text("🏢", style: TextStyle(fontSize: 20.sp)),
-                            SizedBox(width: 8.w),
-                            Flexible(
-                              child: Text(
-                                "Common Area",
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: GoogleFonts.outfit(
-                                  fontSize: 16.sp,
-                                  fontWeight: areaType == "common_area"
-                                      ? FontWeight.w600
-                                      : FontWeight.w500,
-                                  color: areaType == "common_area"
-                                      ? const Color(0xFF101C16)
-                                      : const Color(0xFF666666),
-                                  letterSpacing: -0.2,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
               ),
 
               SizedBox(height: 15.h),
@@ -921,6 +913,12 @@ class _CreateComplaintScreenState extends ConsumerState<CreateComplaintScreen> {
                 height: 49.h,
                 child: ElevatedButton(
                   onPressed: () async {
+                    if (areaType == "inside_house" &&
+                        (selectedPropertyId == null ||
+                            selectedPropertyId == 0)) {
+                      showErrorSnackBar("Please select a property / unit");
+                      return;
+                    }
                     if (selectedCategory == null) {
                       showErrorSnackBar("Please select a complaint category");
                       return;
@@ -948,8 +946,10 @@ class _CreateComplaintScreenState extends ConsumerState<CreateComplaintScreen> {
                     });
 
                     try {
+                      // Common Area: unit nahi bhejte (backend society ka common area ticket banata hai)
                       final int? resolvedPropertyId =
-                          (selectedPropertyId != null &&
+                          (areaType == "inside_house" &&
+                              selectedPropertyId != null &&
                               selectedPropertyId != 0)
                           ? selectedPropertyId
                           : null;

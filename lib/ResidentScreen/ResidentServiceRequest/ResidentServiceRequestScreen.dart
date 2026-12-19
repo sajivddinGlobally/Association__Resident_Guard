@@ -11,6 +11,7 @@ import 'package:property_association_or_resident/ResidentScreen/ResidentBottomSc
 import '../../Core/AuthService/AuthServiceProvider.dart';
 import '../../Core/Constant/appColor.dart';
 import '../../Core/Utils/showMessage.dart';
+import '../../Core/widgets/area_type_selector.dart';
 
 class ResidentServiceRequestScreen extends ConsumerStatefulWidget {
   const ResidentServiceRequestScreen({super.key});
@@ -20,7 +21,8 @@ class ResidentServiceRequestScreen extends ConsumerStatefulWidget {
       _ResidentServiceRequestScreenState();
 }
 
-class _ResidentServiceRequestScreenState extends ConsumerState<ResidentServiceRequestScreen> {
+class _ResidentServiceRequestScreenState
+    extends ConsumerState<ResidentServiceRequestScreen> {
   int selectedPriority = 1;
   final TextEditingController descriptionController = TextEditingController();
   final TextEditingController titleController = TextEditingController();
@@ -33,6 +35,8 @@ class _ResidentServiceRequestScreenState extends ConsumerState<ResidentServiceRe
   DateTime? selectedDate;
   TimeOfDay? selectedTime;
   String? apartmentText;
+  // Area Type (17 Dec 2026): kaam flat ke andar hai ya society ke common area mein
+  String areaType = AreaTypeSelector.insideHouse;
 
   final List<String> categories = [
     "Cleaning",
@@ -466,7 +470,10 @@ class _ResidentServiceRequestScreenState extends ConsumerState<ResidentServiceRe
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(4.r),
-                  border: Border.all(color: const Color(0xFF101C16), width: 1.w),
+                  border: Border.all(
+                    color: const Color(0xFF101C16),
+                    width: 1.w,
+                  ),
                 ),
                 child: Text(
                   apartmentText ?? "Your registered apartment",
@@ -479,6 +486,16 @@ class _ResidentServiceRequestScreenState extends ConsumerState<ResidentServiceRe
                     letterSpacing: -0.3,
                   ),
                 ),
+              ),
+
+              SizedBox(height: 16.h),
+              AreaTypeSelector(
+                value: areaType,
+                onChanged: (val) {
+                  setState(() {
+                    areaType = val;
+                  });
+                },
               ),
 
               SizedBox(height: 16.h),
@@ -972,6 +989,7 @@ class _ResidentServiceRequestScreenState extends ConsumerState<ResidentServiceRe
                         preferredTime: formattedTime,
                         priority: priorities[selectedPriority],
                         attachment: attachment,
+                        areaType: areaType,
                       );
                       if (res['status'] != true) {
                         showErrorSnackBar(
