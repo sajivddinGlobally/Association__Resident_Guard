@@ -26,7 +26,7 @@ import 'package:property_association_or_resident/ResidentScreen/Model/ResidentMm
 /// (ya processing mein hai) - screen tab MMC data refresh karti hai.
 
 // Base URL wahi jo ApiStateNetwork (@RestApi) mein hai
-const String _kApiBase = 'https://admin.ascentpms.care/rahhul/api/v1';
+const String _kApiBase = 'https://admin.ascentpms.care/api/v1';
 
 const Color _kGold = Color(0xffB8860B);
 const Color _kDark = Color(0xFF101C16);

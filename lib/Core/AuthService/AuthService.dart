@@ -408,7 +408,7 @@
 //     try {
 //       if (dio != null) {
 //         final res = await dio!.post(
-//           "https://admin.ascentpms.care/rahhul/api/v1/committee/maintenance/$id/status",
+//           "https://admin.ascentpms.care/api/v1/committee/maintenance/$id/status",
 //           data: {
 //             "status": status,
 //             if (notes != null && notes.isNotEmpty) "notes": notes,
@@ -436,7 +436,7 @@
 //   }) async {
 //     try {
 //       final res = await dio!.get(
-//         "https://admin.ascentpms.care/rahhul/api/v1/committee/visitor-logs",
+//         "https://admin.ascentpms.care/api/v1/committee/visitor-logs",
 //         queryParameters: {
 //           if (dateFrom != null && dateFrom.isNotEmpty) "date_from": dateFrom,
 //           if (dateTo != null && dateTo.isNotEmpty) "date_to": dateTo,
@@ -542,7 +542,7 @@
 //     try {
 //       if (dio != null) {
 //         final res = await dio!.post(
-//           "https://admin.ascentpms.care/rahhul/api/v1/committee/charges/defaulters/$id/send-reminder",
+//           "https://admin.ascentpms.care/api/v1/committee/charges/defaulters/$id/send-reminder",
 //           data: {},
 //         );
 //         return res.data;
@@ -565,7 +565,7 @@
 //       if (dio != null) {
 //         final num? parsedAmount = num.tryParse(amount.toString());
 //         final res = await dio!.post(
-//           "https://admin.ascentpms.care/rahhul/api/v1/committee/charges/defaulters/$id/receive-pay",
+//           "https://admin.ascentpms.care/api/v1/committee/charges/defaulters/$id/receive-pay",
 //           data: {
 //             "paid_via": paidVia,
 //             "amount": parsedAmount ?? amount,
@@ -586,7 +586,7 @@
 //     try {
 //       if (dio != null) {
 //         final res = await dio!.post(
-//           "https://admin.ascentpms.care/rahhul/api/v1/committee/charges/defaulters/$id/toggle-status",
+//           "https://admin.ascentpms.care/api/v1/committee/charges/defaulters/$id/toggle-status",
 //           data: {},
 //         );
 //         return res.data;
@@ -1554,7 +1554,7 @@
 
 //       if (dio != null) {
 //         final res = await dio!.post(
-//           "https://admin.ascentpms.care/rahhul/api/v1/committee/announcements",
+//           "https://admin.ascentpms.care/api/v1/committee/announcements",
 //           data: body.toJson(),
 //         );
 //         log("Add Announcement Response: ${res.data}");
@@ -1576,7 +1576,7 @@
 //     try {
 //       if (dio != null) {
 //         final res = await dio!.get(
-//           "https://admin.ascentpms.care/rahhul/api/v1/committee/announcements",
+//           "https://admin.ascentpms.care/api/v1/committee/announcements",
 //         );
 //         log("Get Committee Announcements Response: ${res.data}");
 //         return GetCommitteeAnnouncementModel.fromJson(res.data);
@@ -1597,7 +1597,7 @@
 //     try {
 //       if (dio != null) {
 //         final res = await dio!.get(
-//           "https://admin.ascentpms.care/rahhul/api/v1/resident/announcements",
+//           "https://admin.ascentpms.care/api/v1/resident/announcements",
 //         );
 //         log("Get Resident Announcements Response: ${res.data}");
 //         return GetResidentAnnouncementModel.fromJson(res.data);
@@ -1612,7 +1612,7 @@
 
 //   // ---------- Resident: service request / completion / frequent visitors ----------
 //   // Naye endpoints Dio se call ho rahe hain (Retrofit .g.dart regenerate karne ki zaroorat nahi).
-//   static const String _base = "https://admin.ascentpms.care/rahhul/api/v1";
+//   static const String _base = "https://admin.ascentpms.care/api/v1";
 
 //   Future<Map<String, dynamic>> getResidentServiceFormData() async {
 //     final res = await dio!.get("$_base/resident/service-requests/form-data");
@@ -2083,7 +2083,7 @@ class AuthService {
     try {
       if (dio != null) {
         final res = await dio!.post(
-          "https://admin.ascentpms.care/rahhul/api/v1/committee/maintenance/$id/status",
+          "https://admin.ascentpms.care/api/v1/committee/maintenance/$id/status",
           data: {
             "status": status,
             if (notes != null && notes.isNotEmpty) "notes": notes,
@@ -2111,7 +2111,7 @@ class AuthService {
   }) async {
     try {
       final res = await dio!.get(
-        "https://admin.ascentpms.care/rahhul/api/v1/committee/visitor-logs",
+        "https://admin.ascentpms.care/api/v1/committee/visitor-logs",
         queryParameters: {
           if (dateFrom != null && dateFrom.isNotEmpty) "date_from": dateFrom,
           if (dateTo != null && dateTo.isNotEmpty) "date_to": dateTo,
@@ -2225,7 +2225,7 @@ class AuthService {
       throw Exception("Dio client is not initialized in AuthService");
     }
     final res = await dio!.get(
-      "https://admin.ascentpms.care/rahhul/api/v1/committee/charges/collection",
+      "https://admin.ascentpms.care/api/v1/committee/charges/collection",
       queryParameters: {
         if (monthYear != null && monthYear.isNotEmpty) "month_year": monthYear,
       },
@@ -2245,7 +2245,7 @@ class AuthService {
       throw Exception("Dio client is not initialized in AuthService");
     }
     final res = await dio!.get(
-      "https://admin.ascentpms.care/rahhul/api/v1/committee/charges/units/$propertyId",
+      "https://admin.ascentpms.care/api/v1/committee/charges/units/$propertyId",
     );
     final body = res.data;
     if (body is Map && body["data"] is Map) {
@@ -2258,7 +2258,7 @@ class AuthService {
     try {
       if (dio != null) {
         final res = await dio!.post(
-          "https://admin.ascentpms.care/rahhul/api/v1/committee/charges/defaulters/$id/send-reminder",
+          "https://admin.ascentpms.care/api/v1/committee/charges/defaulters/$id/send-reminder",
           data: {},
         );
         return res.data;
@@ -2281,7 +2281,7 @@ class AuthService {
       if (dio != null) {
         final num? parsedAmount = num.tryParse(amount.toString());
         final res = await dio!.post(
-          "https://admin.ascentpms.care/rahhul/api/v1/committee/charges/defaulters/$id/receive-pay",
+          "https://admin.ascentpms.care/api/v1/committee/charges/defaulters/$id/receive-pay",
           data: {
             "paid_via": paidVia,
             "amount": parsedAmount ?? amount,
@@ -2307,7 +2307,7 @@ class AuthService {
     try {
       if (dio != null) {
         final res = await dio!.post(
-          "https://admin.ascentpms.care/rahhul/api/v1/committee/charges/old-records/$id/update-paid",
+          "https://admin.ascentpms.care/api/v1/committee/charges/old-records/$id/update-paid",
           data: {
             "paid_amount": paidAmount,
             if (note != null && note.isNotEmpty) "note": note,
@@ -2326,7 +2326,7 @@ class AuthService {
     try {
       if (dio != null) {
         final res = await dio!.post(
-          "https://admin.ascentpms.care/rahhul/api/v1/committee/charges/defaulters/$id/toggle-status",
+          "https://admin.ascentpms.care/api/v1/committee/charges/defaulters/$id/toggle-status",
           data: {},
         );
         return res.data;
@@ -3296,7 +3296,7 @@ class AuthService {
 
       if (dio != null) {
         final res = await dio!.post(
-          "https://admin.ascentpms.care/rahhul/api/v1/committee/announcements",
+          "https://admin.ascentpms.care/api/v1/committee/announcements",
           data: body.toJson(),
         );
         log("Add Announcement Response: ${res.data}");
@@ -3318,7 +3318,7 @@ class AuthService {
     try {
       if (dio != null) {
         final res = await dio!.get(
-          "https://admin.ascentpms.care/rahhul/api/v1/committee/announcements",
+          "https://admin.ascentpms.care/api/v1/committee/announcements",
         );
         log("Get Committee Announcements Response: ${res.data}");
         return GetCommitteeAnnouncementModel.fromJson(res.data);
@@ -3339,7 +3339,7 @@ class AuthService {
     try {
       if (dio != null) {
         final res = await dio!.get(
-          "https://admin.ascentpms.care/rahhul/api/v1/resident/announcements",
+          "https://admin.ascentpms.care/api/v1/resident/announcements",
         );
         log("Get Resident Announcements Response: ${res.data}");
         return GetResidentAnnouncementModel.fromJson(res.data);
@@ -3354,7 +3354,7 @@ class AuthService {
 
   // ---------- Resident: service request / completion / frequent visitors ----------
   // Naye endpoints Dio se call ho rahe hain (Retrofit .g.dart regenerate karne ki zaroorat nahi).
-  static const String _base = "https://admin.ascentpms.care/rahhul/api/v1";
+  static const String _base = "https://admin.ascentpms.care/api/v1";
 
   Future<Map<String, dynamic>> getResidentServiceFormData() async {
     final res = await dio!.get("$_base/resident/service-requests/form-data");

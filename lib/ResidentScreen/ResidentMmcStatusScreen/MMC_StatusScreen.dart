@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:property_association_or_resident/AssociationScreen/MantenanceCharges/mmc/mmcPay/mmc_bills_screen.dart';
+import 'package:property_association_or_resident/AssociationScreen/MantenanceCharges/mmc/mmcPay/mmc_pay_api.dart'
+    show MmcAutoRefresher, mmcIsVisible;
 import 'package:property_association_or_resident/Core/Constant/appColor.dart';
 import 'package:property_association_or_resident/Core/Utils/showMessage.dart';
 import 'package:property_association_or_resident/ResidentScreen/Model/ResidentMmcStatusResModel.dart';
@@ -23,6 +25,23 @@ class MmcStatusscreen extends ConsumerStatefulWidget {
 }
 
 class _MmcStatusscreenState extends ConsumerState<MmcStatusscreen> {
+  // Auto refresh: Association ne approve kiya / naya bill bana -> bina pull-to-refresh ke dikhe
+  late final MmcAutoRefresher _auto = MmcAutoRefresher(() {
+    if (mmcIsVisible(context)) ref.invalidate(residentMmcStatusProvider);
+  });
+
+  @override
+  void initState() {
+    super.initState();
+    _auto.start();
+  }
+
+  @override
+  void dispose() {
+    _auto.dispose();
+    super.dispose();
+  }
+
   // Helper to parse hex colors safely with a fallback
   Color _parseHexColor(
     String? hexString, {

@@ -15,7 +15,7 @@ import 'package:property_association_or_resident/Core/Utils/showMessage.dart';
 /// Reports & Analytics - apni society ki report (Audit ke bina).
 /// Backend signed link deta hai (60 min). Wahi report jo Admin panel export karta hai.
 const String _societyReportApi =
-    "https://admin.ascentpms.care/rahhul/api/v1/committee/reports-analytics";
+    "https://admin.ascentpms.care/api/v1/committee/reports-analytics";
 
 final societyReportProvider = FutureProvider.autoDispose<Map<String, dynamic>>((
   ref,

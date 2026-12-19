@@ -759,12 +759,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:property_association_or_resident/Core/Constant/appColor.dart';
 
-import '../DefaulterList.dart';
 import 'MmcUnitDetailScreen.dart';
 import 'MmcUnitsScreen.dart';
 import 'mmc_ui.dart';
 import 'mmc_app_mode.dart';
-import 'MmcPaymentsViewScreen.dart';
+import 'assoc/mmc_assoc_home_screen.dart';
 
 /// MMC Collection - poori society ka hisaab EK jagah:
 /// is mahine kitna bill / kitna aaya, total Outstanding (is mahine + pichhle),
@@ -862,7 +861,9 @@ class _MmcCollectionScreenState extends ConsumerState<MmcCollectionScreen> {
                             Navigator.push(
                               context,
                               CupertinoPageRoute(
-                                builder: (_) => const MmcPaymentsViewScreen(),
+                                builder: (_) => const MmcAssocHomeScreen(
+                                  initialTab: MmcAssocTab.verification,
+                                ),
                               ),
                             ).then(
                               (_) =>
@@ -897,13 +898,15 @@ class _MmcCollectionScreenState extends ConsumerState<MmcCollectionScreen> {
                       style: mmcText(12, color: MmcColors.amber),
                     ),
                     SizedBox(height: 6.h),
-                    // Purani Defaulters list (Admin ke mark kiye defaulters bhi) - flow wahi
+                    // Defaulters list -> nayi MMC screen (Defaulter filter) - purani design nahi
                     TextButton.icon(
                       onPressed: () =>
                           Navigator.push(
                             context,
                             CupertinoPageRoute(
-                              builder: (_) => const DefaulterList(),
+                              builder: (_) => const MmcAssocHomeScreen(
+                                initialStatus: 'defaulter',
+                              ),
                             ),
                           ).then(
                             (_) =>

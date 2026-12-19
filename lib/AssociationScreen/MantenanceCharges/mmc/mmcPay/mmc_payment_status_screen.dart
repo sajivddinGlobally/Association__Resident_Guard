@@ -24,22 +24,36 @@ class _MmcPaymentStatusScreenState extends State<MmcPaymentStatusScreen> {
   void initState() {
     super.initState();
     _load();
+    _auto.start();
   }
 
-  Future<void> _load() async {
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
+  // Backend ke badlav (approve / reject / receipt) bina refresh ke dikhen
+  late final MmcAutoRefresher _auto = MmcAutoRefresher(() {
+    if (mmcIsVisible(context)) _load(silent: true);
+  });
+
+  @override
+  void dispose() {
+    _auto.dispose();
+    super.dispose();
+  }
+
+  Future<void> _load({bool silent = false}) async {
+    if (!silent) {
+      setState(() {
+        _loading = true;
+        _error = null;
+      });
+    }
     try {
       final d = await MmcPayApi.instance.submission(widget.submissionId);
       if (!mounted) return;
       setState(() => _s = d);
     } catch (e) {
-      if (!mounted) return;
+      if (!mounted || silent) return;
       setState(() => _error = e.toString());
     } finally {
-      if (mounted) setState(() => _loading = false);
+      if (mounted && !silent) setState(() => _loading = false);
     }
   }
 
@@ -51,8 +65,12 @@ class _MmcPaymentStatusScreenState extends State<MmcPaymentStatusScreen> {
       body: _loading && _s == null
           ? const Center(child: CircularProgressIndicator(color: MmcUi.dark))
           : _error != null && _s == null
-              ? MmcErrorView(message: _error!, onRetry: _load)
-              : RefreshIndicator(color: MmcUi.dark, onRefresh: _load, child: _body()),
+          ? MmcErrorView(message: _error!, onRetry: _load)
+          : RefreshIndicator(
+              color: MmcUi.dark,
+              onRefresh: _load,
+              child: _body(),
+            ),
       bottomNavigationBar: _bottom(),
     );
   }
@@ -68,18 +86,32 @@ class _MmcPaymentStatusScreenState extends State<MmcPaymentStatusScreen> {
         btn = MmcPrimaryButton(
           label: 'Submit payment details again',
           icon: Icons.refresh_rounded,
-          onPressed: () => Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => MmcPayScreen(billId: billId))),
+          onPressed: () => Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(builder: (_) => MmcPayScreen(billId: billId)),
+          ),
         );
       }
     } else if (status == 'approved' && mmcMap(s['receipt']).isNotEmpty) {
       btn = MmcPrimaryButton(
         label: 'View receipt',
         icon: Icons.receipt_long_rounded,
-        onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => MmcReceiptScreen(receipt: mmcMap(s['receipt'])))),
+        onPressed: () => Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => MmcReceiptScreen(receipt: mmcMap(s['receipt'])),
+          ),
+        ),
       );
     }
     if (btn == null) return null;
-    return SafeArea(top: false, child: Padding(padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 12.h), child: btn));
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 12.h),
+        child: btn,
+      ),
+    );
   }
 
   Widget _body() {
@@ -87,7 +119,10 @@ class _MmcPaymentStatusScreenState extends State<MmcPaymentStatusScreen> {
     final status = mmcStr(s['status']);
     final approved = status == 'approved';
     final rejected = status == 'rejected';
-    final approvedLess = approved && s['approved_amount'] != null && mmcNum(s['approved_amount']) < mmcNum(s['amount']) - 0.009;
+    final approvedLess =
+        approved &&
+        s['approved_amount'] != null &&
+        mmcNum(s['approved_amount']) < mmcNum(s['amount']) - 0.009;
 
     return ListView(
       padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 24.h),
@@ -99,13 +134,22 @@ class _MmcPaymentStatusScreenState extends State<MmcPaymentStatusScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(mmcStr(s['bill_no']), style: MmcUi.t(16, weight: FontWeight.w700)),
+                    Text(
+                      mmcStr(s['bill_no']),
+                      style: MmcUi.t(16, weight: FontWeight.w700),
+                    ),
                     SizedBox(height: 2.h),
-                    Text('${mmcStr(s['month_year'])} · ${mmcStr(s['formatted_amount'])}', style: MmcUi.t(13, color: MmcUi.muted)),
+                    Text(
+                      '${mmcStr(s['month_year'])} · ${mmcStr(s['formatted_amount'])}',
+                      style: MmcUi.t(13, color: MmcUi.muted),
+                    ),
                   ],
                 ),
               ),
-              MmcStatusChip(statusKey: status, label: mmcStr(s['status_label'])),
+              MmcStatusChip(
+                statusKey: status,
+                label: mmcStr(s['status_label']),
+              ),
             ],
           ),
         ),
@@ -123,19 +167,46 @@ class _MmcPaymentStatusScreenState extends State<MmcPaymentStatusScreen> {
                 last: false,
               ),
               if (rejected) ...[
-                _step(state: _StepState.done, title: 'Reviewed by association', sub: mmcStr(s['reviewed_at']), last: false),
-                _step(state: _StepState.failed, title: 'Payment rejected', sub: 'Please submit the correct details again', last: true),
+                _step(
+                  state: _StepState.done,
+                  title: 'Reviewed by association',
+                  sub: mmcStr(s['reviewed_at']),
+                  last: false,
+                ),
+                _step(
+                  state: _StepState.failed,
+                  title: 'Payment rejected',
+                  sub: 'Please submit the correct details again',
+                  last: true,
+                ),
               ] else if (approved) ...[
-                _step(state: _StepState.done, title: 'Verified by association', sub: mmcStr(s['reviewed_at']), last: false),
+                _step(
+                  state: _StepState.done,
+                  title: 'Verified by association',
+                  sub: mmcStr(s['reviewed_at']),
+                  last: false,
+                ),
                 _step(
                   state: _StepState.done,
                   title: 'Approved & receipt',
-                  sub: mmcMap(s['receipt']).isNotEmpty ? 'Receipt ${mmcStr(mmcMap(s['receipt'])['receipt_no'])}' : 'Receipt created',
+                  sub: mmcMap(s['receipt']).isNotEmpty
+                      ? 'Receipt ${mmcStr(mmcMap(s['receipt'])['receipt_no'])}'
+                      : 'Receipt created',
                   last: true,
                 ),
               ] else ...[
-                _step(state: _StepState.current, title: 'Under verification', sub: 'Your association is checking the transaction', last: false),
-                _step(state: _StepState.pending, title: 'Approval & receipt', sub: 'You will be notified', last: true),
+                _step(
+                  state: _StepState.current,
+                  title: 'Under verification',
+                  sub: 'Your association is checking the transaction',
+                  last: false,
+                ),
+                _step(
+                  state: _StepState.pending,
+                  title: 'Approval & receipt',
+                  sub: 'You will be notified',
+                  last: true,
+                ),
               ],
             ],
           ),
@@ -148,9 +219,15 @@ class _MmcPaymentStatusScreenState extends State<MmcPaymentStatusScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Reason from association', style: MmcUi.t(14, weight: FontWeight.w700, color: MmcUi.red)),
+                Text(
+                  'Reason from association',
+                  style: MmcUi.t(14, weight: FontWeight.w700, color: MmcUi.red),
+                ),
                 SizedBox(height: 6.h),
-                Text(mmcStr(s['reject_reason']), style: MmcUi.t(14, color: const Color(0xFF7F1D1D))),
+                Text(
+                  mmcStr(s['reject_reason']),
+                  style: MmcUi.t(14, color: const Color(0xFF7F1D1D)),
+                ),
               ],
             ),
           ),
@@ -172,12 +249,20 @@ class _MmcPaymentStatusScreenState extends State<MmcPaymentStatusScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Submitted details', style: MmcUi.t(15, weight: FontWeight.w700)),
+              Text(
+                'Submitted details',
+                style: MmcUi.t(15, weight: FontWeight.w700),
+              ),
               SizedBox(height: 6.h),
               MmcKv('Amount', mmcStr(s['formatted_amount'])),
-              if (approved && s['approved_amount'] != null) MmcKv('Approved amount', mmcStr(s['formatted_approved_amount']), strong: true),
+              if (approved && s['approved_amount'] != null)
+                MmcKv(
+                  'Approved amount',
+                  mmcStr(s['formatted_approved_amount']),
+                  strong: true,
+                ),
               MmcKv('Method', mmcStr(s['payment_method'])),
-              MmcKv('Transaction ID', mmcStr(s['transaction_id'])),
+              MmcKv('UTR', mmcStr(s['transaction_id'])),
               MmcKv('Payment date', mmcStr(s['payment_date'])),
             ],
           ),
@@ -186,7 +271,12 @@ class _MmcPaymentStatusScreenState extends State<MmcPaymentStatusScreen> {
     );
   }
 
-  Widget _step({required _StepState state, required String title, required String sub, required bool last}) {
+  Widget _step({
+    required _StepState state,
+    required String title,
+    required String sub,
+    required bool last,
+  }) {
     Color c = const Color(0xFF9CA3AF);
     IconData icon = Icons.circle_outlined;
     switch (state) {
@@ -219,7 +309,14 @@ class _MmcPaymentStatusScreenState extends State<MmcPaymentStatusScreen> {
                 decoration: BoxDecoration(color: c, shape: BoxShape.circle),
                 child: Icon(icon, size: 15.sp, color: Colors.white),
               ),
-              if (!last) Expanded(child: Container(width: 2.w, color: const Color(0xFFE5E7EB), margin: EdgeInsets.symmetric(vertical: 2.h))),
+              if (!last)
+                Expanded(
+                  child: Container(
+                    width: 2.w,
+                    color: const Color(0xFFE5E7EB),
+                    margin: EdgeInsets.symmetric(vertical: 2.h),
+                  ),
+                ),
             ],
           ),
           SizedBox(width: 12.w),
@@ -229,8 +326,18 @@ class _MmcPaymentStatusScreenState extends State<MmcPaymentStatusScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, style: MmcUi.t(14.5, weight: FontWeight.w700, color: state == _StepState.pending ? MmcUi.muted : MmcUi.dark)),
-                  if (sub.isNotEmpty) Text(sub, style: MmcUi.t(12.5, color: MmcUi.muted)),
+                  Text(
+                    title,
+                    style: MmcUi.t(
+                      14.5,
+                      weight: FontWeight.w700,
+                      color: state == _StepState.pending
+                          ? MmcUi.muted
+                          : MmcUi.dark,
+                    ),
+                  ),
+                  if (sub.isNotEmpty)
+                    Text(sub, style: MmcUi.t(12.5, color: MmcUi.muted)),
                 ],
               ),
             ),

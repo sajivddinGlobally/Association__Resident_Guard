@@ -18,7 +18,7 @@ class AssociationEventsListScreen extends StatefulWidget {
       _AssociationEventsListScreenState();
 }
 
-const String _kApiBase = 'https://admin.ascentpms.care/rahhul/api/v1';
+const String _kApiBase = 'https://admin.ascentpms.care/api/v1';
 
 class _AssociationEventsListScreenState
     extends State<AssociationEventsListScreen> {

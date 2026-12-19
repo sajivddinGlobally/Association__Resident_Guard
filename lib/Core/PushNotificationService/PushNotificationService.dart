@@ -42,7 +42,7 @@ class PushNotificationService {
   static const String _boxName = "associationdata";
 
   /// Wahi server jo app ki baaki API use karti hai (ApiStateNetwork baseUrl).
-  static const String _api = "https://admin.ascentpms.care/rahhul/api/v1";
+  static const String _api = "https://admin.ascentpms.care/api/v1";
 
   /// Channel jisme importance max hai
   static const AndroidNotificationChannel _channel = AndroidNotificationChannel(

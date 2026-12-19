@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -10,7 +12,7 @@ import 'package:hive/hive.dart';
 /// UTR, amount, date, method bhejta hai -> Association website par verify karti hai -> receipt.
 ///
 /// APIs: /api/v1/resident/mmc/bills, /bills/{id}, /bills/{id}/submit, /submissions/{id}, /receipts, /popup
-const String kMmcApiBase = 'https://admin.ascentpms.care/rahhul/api/v1';
+const String kMmcApiBase = 'https://admin.ascentpms.care/api/v1';
 
 class MmcApiException implements Exception {
   final String message;
@@ -111,10 +113,58 @@ class MmcPayApi {
   Future<Map<String, dynamic>> receipts() => _get('/resident/mmc/receipts');
   Future<Map<String, dynamic>> popup() => _get('/resident/mmc/popup');
 
+  /// Association app (sirf dekhna): GET /committee/mmc/... (wahi login token)
+  Future<Map<String, dynamic>> committee(
+    String path, [
+    Map<String, dynamic>? query,
+  ]) async {
+    try {
+      return _data(
+        await _dio.get('/committee/mmc$path', queryParameters: query),
+      );
+    } catch (e) {
+      throw _err(e);
+    }
+  }
+
+  /// Association app: koi bhi GET (jaise /committee/charges/collection) - wahi token
+  Future<Map<String, dynamic>> getPath(
+    String path, [
+    Map<String, dynamic>? query,
+  ]) async {
+    try {
+      return _data(await _dio.get(path, queryParameters: query));
+    } catch (e) {
+      throw _err(e);
+    }
+  }
+
+  /// QR image ke bytes (public file - token nahi chahiye)
+  Future<List<int>> downloadBytes(String url) async {
+    try {
+      final res = await Dio(
+        BaseOptions(
+          connectTimeout: const Duration(seconds: 20),
+          receiveTimeout: const Duration(seconds: 40),
+        ),
+      ).get<List<int>>(url, options: Options(responseType: ResponseType.bytes));
+      final data = res.data;
+      if (data == null || data.isEmpty) {
+        throw MmcApiException('QR could not be downloaded.');
+      }
+      return data;
+    } catch (e) {
+      if (e is MmcApiException) rethrow;
+      throw MmcApiException(
+        'QR could not be downloaded. Please check your internet.',
+      );
+    }
+  }
+
   /// Returns {message, submission}
   Future<Map<String, dynamic>> submit(
     int billId, {
-    required String transactionId,
+    required String utr,
     required num amount,
     required String paymentDate,
     required String paymentMethod,
@@ -123,7 +173,9 @@ class MmcPayApi {
       final res = await _dio.post(
         '/resident/mmc/bills/$billId/submit',
         data: {
-          'transaction_id': transactionId,
+          // UTR (naya field) + transaction_id (purane server ke liye same value)
+          'utr': utr,
+          'transaction_id': utr,
           'amount': amount,
           'payment_date': paymentDate,
           'payment_method': paymentMethod,
@@ -464,4 +516,50 @@ void mmcSnack(BuildContext context, String message, {bool error = false}) {
       behavior: SnackBarBehavior.floating,
     ),
   );
+}
+
+/// Auto refresh (16 Dec 2026): screen khuli ho to har 30 sec chupchap naya data,
+/// aur app background se wapas aate hi turant. Backend ke badlav (approve, receipt, naya bill)
+/// bina pull-to-refresh ke dikhen. initState mein start(), dispose mein dispose().
+class MmcAutoRefresher with WidgetsBindingObserver {
+  final VoidCallback onRefresh;
+  final Duration interval;
+  Timer? _timer;
+  DateTime _last = DateTime.now();
+
+  MmcAutoRefresher(
+    this.onRefresh, {
+    this.interval = const Duration(seconds: 30),
+  });
+
+  void start() {
+    WidgetsBinding.instance.addObserver(this);
+    _timer = Timer.periodic(interval, (_) => _fire());
+  }
+
+  void _fire() {
+    final st = WidgetsBinding.instance.lifecycleState;
+    if (st != null && st != AppLifecycleState.resumed) return;
+    // resume + timer ek saath -> ek hi baar
+    if (DateTime.now().difference(_last) < const Duration(seconds: 5)) return;
+    _last = DateTime.now();
+    onRefresh();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _fire();
+  }
+
+  void dispose() {
+    _timer?.cancel();
+    _timer = null;
+    WidgetsBinding.instance.removeObserver(this);
+  }
+}
+
+/// Screen sabse upar (dikh rahi) hai? Peeche wali screen refresh na kare.
+bool mmcIsVisible(BuildContext context) {
+  if (!context.mounted) return false;
+  return ModalRoute.of(context)?.isCurrent ?? true;
 }

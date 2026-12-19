@@ -69,9 +69,7 @@ class _ApartmentscreenState extends ConsumerState<Apartmentscreen> {
                           letterSpacing: -0.3,
                         ),
                       ),
-
                       SizedBox(height: 2.h),
-
                       Text(
                         "Complete information about your property",
                         maxLines: 1,
@@ -429,27 +427,29 @@ class _ApartmentscreenState extends ConsumerState<Apartmentscreen> {
               ),
             ),
           ),
-          Container(
-            height: double.infinity,
-            padding: EdgeInsets.symmetric(horizontal: 16.w),
-            decoration: BoxDecoration(
-              border: showBottomBorder
-                  ? const Border(
-                      bottom: BorderSide(color: Color(0xFFC8C8C1), width: 1),
-                    )
-                  : null,
-            ),
-            alignment: Alignment.centerRight,
-            child: Text(
-              value,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.right,
-              style: GoogleFonts.outfit(
-                fontSize: 16.sp,
-                fontWeight: FontWeight.w700,
-                color: AppColors.heading,
-                letterSpacing: -0.24,
+          Expanded(
+            child: Container(
+              height: double.infinity,
+              padding: EdgeInsets.symmetric(horizontal: 16.w),
+              decoration: BoxDecoration(
+                border: showBottomBorder
+                    ? const Border(
+                        bottom: BorderSide(color: Color(0xFFC8C8C1), width: 1),
+                      )
+                    : null,
+              ),
+              alignment: Alignment.centerRight,
+              child: Text(
+                value,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.right,
+                style: GoogleFonts.outfit(
+                  fontSize: 16.sp,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.heading,
+                  letterSpacing: -0.24,
+                ),
               ),
             ),
           ),

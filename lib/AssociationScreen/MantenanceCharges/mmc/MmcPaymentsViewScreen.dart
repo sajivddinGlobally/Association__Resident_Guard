@@ -12,7 +12,7 @@ import 'mmc_ui.dart';
 ///  - Approved / Rejected
 ///  - Receipts (View / Download)
 /// APIs (GET): /committee/mmc/overview, /committee/mmc/submissions?status=, /committee/mmc/receipts
-const String _kApi = 'https://admin.ascentpms.care/rahhul/api/v1/committee/mmc';
+const String _kApi = 'https://admin.ascentpms.care/api/v1/committee/mmc';
 
 class MmcPaymentsViewScreen extends ConsumerStatefulWidget {
   const MmcPaymentsViewScreen({super.key});
@@ -297,7 +297,7 @@ class _MmcPaymentsViewScreenState extends ConsumerState<MmcPaymentsViewScreen> {
             children: [
               Expanded(
                 child: Text(
-                  '${mmcStr(s['payment_method'])} · Txn ${mmcStr(s['transaction_id'])}',
+                  '${mmcStr(s['payment_method'])} · UTR ${mmcStr(s['transaction_id'])}',
                   style: mmcText(13),
                 ),
               ),

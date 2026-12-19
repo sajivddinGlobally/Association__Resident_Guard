@@ -4809,7 +4809,6 @@ import 'package:property_association_or_resident/AssociationScreen/AssociationSe
 import 'package:property_association_or_resident/AssociationScreen/AssociationAuditReport/inspectionReportScreen.dart';
 import 'package:property_association_or_resident/AssociationScreen/AssociationServiceRequest/ServiiceRequest.dart';
 import 'package:property_association_or_resident/AssociationScreen/AssociatoinComplaint/Complaint.dart';
-import 'package:property_association_or_resident/AssociationScreen/MantenanceCharges/DefaulterList.dart';
 import 'package:property_association_or_resident/AssociationScreen/MantenanceCharges/MantenanceCharges.dart';
 import 'package:property_association_or_resident/Core/Constant/appColor.dart';
 import 'package:svg_flutter/svg_flutter.dart';
@@ -5638,7 +5637,6 @@ class _AssociationHomeState extends ConsumerState<AssociationHome> {
                       ),
                     ),
                   ),
-
                   SizedBox(height: 12.h),
                   Padding(
                     padding: EdgeInsets.symmetric(horizontal: 20.w),
@@ -5657,7 +5655,6 @@ class _AssociationHomeState extends ConsumerState<AssociationHome> {
                           ),
                         ),
                         Spacer(),
-
                         Text(
                           complexOverview?.statusLabel ?? "Live Status",
                           maxLines: 1,
@@ -5684,7 +5681,6 @@ class _AssociationHomeState extends ConsumerState<AssociationHome> {
                       ],
                     ),
                   ),
-
                   SizedBox(height: 12.h),
                   Padding(
                     padding: EdgeInsets.symmetric(horizontal: 20.w),
@@ -5739,7 +5735,6 @@ class _AssociationHomeState extends ConsumerState<AssociationHome> {
                                     ],
                                   ),
                                 ),
-
                                 Expanded(
                                   child: Column(
                                     crossAxisAlignment:
@@ -5811,9 +5806,7 @@ class _AssociationHomeState extends ConsumerState<AssociationHome> {
                                     ],
                                   ),
                                 ),
-
                                 SizedBox(width: 6.w),
-
                                 Image.asset(
                                   "assets/associationImage/appartment.png",
                                   height: 80.h,
@@ -5908,15 +5901,16 @@ class _AssociationHomeState extends ConsumerState<AssociationHome> {
 
                   SizedBox(height: 12.h),
 
+                  _buildImportantAlerts(importantAlerts, widgets),
+                  SizedBox(height: 12.h),
                   _buildMaintenanceCharges(
                     maintenanceCharges,
                     complex,
                     widgets,
                   ),
 
-                  SizedBox(height: 12.h),
-
-                  _buildImportantAlerts(importantAlerts, widgets),
+                  // SizedBox(height: 12.h),
+                  // _buildImportantAlerts(importantAlerts, widgets),
 
                   SizedBox(height: 15.h),
                 ],
@@ -6698,16 +6692,16 @@ class _AssociationHomeState extends ConsumerState<AssociationHome> {
     final performanceStatus = notInspected
         ? "Not Inspected"
         : healthScore?.tier ??
-        servicePerf?.rating ??
-        (normalizedScore >= 8.0
-            ? "Excellent"
-            : (normalizedScore >= 5.0 ? "Good" : "Needs Attention"));
+              servicePerf?.rating ??
+              (normalizedScore >= 8.0
+                  ? "Excellent"
+                  : (normalizedScore >= 5.0 ? "Good" : "Needs Attention"));
     final statusLower = performanceStatus.toLowerCase();
     final performanceColor = notInspected
         ? const Color(0xff8A8A8A)
         : (statusLower.contains("excellent") ||
-            statusLower.contains("good") ||
-            normalizedScore >= 8.0)
+              statusLower.contains("good") ||
+              normalizedScore >= 8.0)
         ? Colors.green
         : (statusLower.contains("average") ||
                   statusLower.contains("fair") ||
@@ -6799,7 +6793,9 @@ class _AssociationHomeState extends ConsumerState<AssociationHome> {
                                       child: CircularProgressIndicator(
                                         value: progressValue,
                                         strokeWidth: 4.5.w,
-                                        backgroundColor: const Color(0xffE8E4D8),
+                                        backgroundColor: const Color(
+                                          0xffE8E4D8,
+                                        ),
                                         color: const Color(0xffD5A52C),
                                       ),
                                     ),
@@ -6871,16 +6867,15 @@ class _AssociationHomeState extends ConsumerState<AssociationHome> {
                             height: 20.w,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              color: (notInspected
-                                      ? const Color(0xff8A8A8A)
-                                      : Colors.green)
-                                  .withOpacity(0.15),
+                              color:
+                                  (notInspected
+                                          ? const Color(0xff8A8A8A)
+                                          : Colors.green)
+                                      .withOpacity(0.15),
                             ),
                             child: Center(
                               child: Icon(
-                                notInspected
-                                    ? Icons.info_outline
-                                    : Icons.check,
+                                notInspected ? Icons.info_outline : Icons.check,
                                 color: notInspected
                                     ? const Color(0xff8A8A8A)
                                     : Colors.green,
@@ -7022,7 +7017,8 @@ class _AssociationHomeState extends ConsumerState<AssociationHome> {
                                   Text(
                                     noInspection
                                         ? "Not Inspected"
-                                        : (latestInspection?.status ?? "Completed"),
+                                        : (latestInspection?.status ??
+                                              "Completed"),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: GoogleFonts.outfit(
@@ -7172,15 +7168,13 @@ class _AssociationHomeState extends ConsumerState<AssociationHome> {
     );
   }
 
+  /// MMC (Monthly Service Charges) - Home par highlighted card (16 Dec 2026).
+  /// Tap -> nayi MMC screen (Dashboard · Verification · Receipts · Payment Details ...)
   Widget _buildMaintenanceCharges(
     MaintenanceChargesMonthly? chargesMonthly,
     Complex? complex,
     Widgets? widgets,
   ) {
-    final title = chargesMonthly?.title ?? "Maintenance Charges (Monthly)";
-    final rawStatus =
-        chargesMonthly?.statusBadge ?? chargesMonthly?.statusBadge ?? "Active";
-    final status = rawStatus.toLowerCase() == "tracking" ? "Active" : rawStatus;
     final totalUnits =
         complex?.totalUnits ?? complex?.occupancyOverview?.totalProperties ?? 0;
     final defaultersCount =
@@ -7189,96 +7183,196 @@ class _AssociationHomeState extends ConsumerState<AssociationHome> {
         chargesMonthly?.paidUnits ??
         (totalUnits - defaultersCount).clamp(0, totalUnits);
     final unpaidUnits = chargesMonthly?.unpaidUnits ?? defaultersCount;
+    final outstanding = (chargesMonthly?.totalOutstanding ?? '').trim();
+    final hasOutstanding =
+        outstanding.isNotEmpty &&
+        outstanding.replaceAll(RegExp(r'[^0-9.]'), '').isNotEmpty &&
+        (double.tryParse(outstanding.replaceAll(RegExp(r'[^0-9.]'), '')) ?? 0) >
+            0;
 
+    void openMmc() {
+      Navigator.push(
+        context,
+        CupertinoPageRoute(builder: (context) => MantenanceChargeStatus()),
+      ).then((_) => ref.invalidate(commiteDashboardProvider));
+    }
+
+    const gold = Color(0xffD5A52C);
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 18.w),
-      child: _sectionContainer(
-        title: title,
-        action: "View Details",
-        onTap: () {
-          // Navigator.push(
-          //   context,
-          //   CupertinoPageRoute(builder: (context) => MantenanceCharges()),
-          // );
-          // Ye MMC (monthly) ka data hai -> MMC screen (Service Charges / work orders band)
-          Navigator.push(
-            context,
-            CupertinoPageRoute(builder: (context) => MantenanceChargeStatus()),
-          );
-        },
-        child: Padding(
-          padding: EdgeInsets.only(top: 5.h),
-          child: Row(
-            children: [
-              Container(
-                width: 32.w,
-                height: 32.w,
-                decoration: BoxDecoration(
-                  border: Border.all(color: Color(0xffD5A52C)),
-                  borderRadius: BorderRadius.circular(6.r),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: openMmc,
+          borderRadius: BorderRadius.circular(16.r),
+          child: Ink(
+            padding: EdgeInsets.fromLTRB(14.w, 14.h, 14.w, 14.h),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(16.r),
+              gradient: const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [Color(0xff101C16), Color(0xff23392D)],
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: const Color(0xff101C16).withOpacity(0.18),
+                  blurRadius: 14,
+                  offset: const Offset(0, 6),
                 ),
-                child: Icon(
-                  Icons.currency_rupee,
-                  size: 16.sp,
-                  color: Color(0xffD5A52C),
+              ],
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      width: 40.w,
+                      height: 40.w,
+                      decoration: BoxDecoration(
+                        color: gold.withOpacity(0.18),
+                        borderRadius: BorderRadius.circular(10.r),
+                        border: Border.all(color: gold.withOpacity(0.6)),
+                      ),
+                      child: Icon(
+                        Icons.account_balance_wallet_rounded,
+                        size: 20.sp,
+                        color: gold,
+                      ),
+                    ),
+                    SizedBox(width: 10.w),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            "Monthly Service Charges (MMC)",
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: GoogleFonts.outfit(
+                              fontSize: 15.5.sp,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.white,
+                              letterSpacing: -0.2,
+                            ),
+                          ),
+                          SizedBox(height: 2.h),
+                          Text(
+                            hasOutstanding
+                                ? "Outstanding $outstanding"
+                                : "Bills, payments & receipts",
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: GoogleFonts.outfit(
+                              fontSize: 12.5.sp,
+                              fontWeight: FontWeight.w500,
+                              color: hasOutstanding
+                                  ? const Color(0xffF5C85B)
+                                  : Colors.white70,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Icon(
+                      Icons.chevron_right_rounded,
+                      color: Colors.white70,
+                      size: 24.sp,
+                    ),
+                  ],
                 ),
-              ),
-              SizedBox(width: 10.w),
-              _chargeStat(title: "Status", value: status),
-
-              _chargeStat(
-                title: "Paid Units",
-                value: "$paidUnits",
-                valueColor: Color(0xff4D9B51),
-              ),
-
-              _chargeStat(
-                title: "Unpaid Units",
-                value: "$unpaidUnits",
-                valueColor: Color(0xffD94A42),
-              ),
-
-              _chargeStat(
-                title: "Defaulters",
-                value: "$defaultersCount",
-                valueColor: Color(0xffD94A42),
-              ),
-            ],
+                SizedBox(height: 14.h),
+                Row(
+                  children: [
+                    _mmcStat(
+                      "Paid units",
+                      "$paidUnits",
+                      const Color(0xff7BD389),
+                    ),
+                    SizedBox(width: 8.w),
+                    _mmcStat(
+                      "Unpaid units",
+                      "$unpaidUnits",
+                      const Color(0xffF5C85B),
+                    ),
+                    SizedBox(width: 8.w),
+                    _mmcStat(
+                      "Defaulters",
+                      "$defaultersCount",
+                      const Color(0xffFF8A80),
+                    ),
+                  ],
+                ),
+                SizedBox(height: 12.h),
+                SizedBox(
+                  width: double.infinity,
+                  height: 40.h,
+                  child: ElevatedButton.icon(
+                    onPressed: openMmc,
+                    icon: Icon(
+                      Icons.open_in_new_rounded,
+                      size: 16.sp,
+                      color: const Color(0xff101C16),
+                    ),
+                    label: Text(
+                      "Open MMC",
+                      style: GoogleFonts.outfit(
+                        fontSize: 14.sp,
+                        fontWeight: FontWeight.w700,
+                        color: const Color(0xff101C16),
+                      ),
+                    ),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: gold,
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10.r),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
     );
   }
 
-  Widget _chargeStat({
-    required String title,
-    required String value,
-    Color? valueColor,
-  }) {
+  Widget _mmcStat(String title, String value, Color valueColor) {
     return Expanded(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            title,
-            style: GoogleFonts.outfit(
-              fontSize: 11.sp,
-              color: Color(0xff777777),
-              fontWeight: FontWeight.w400,
-              letterSpacing: -0.2,
+      child: Container(
+        padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 8.h),
+        decoration: BoxDecoration(
+          color: Colors.white.withOpacity(0.07),
+          borderRadius: BorderRadius.circular(10.r),
+          border: Border.all(color: Colors.white.withOpacity(0.12)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: GoogleFonts.outfit(
+                fontSize: 11.sp,
+                color: Colors.white70,
+                fontWeight: FontWeight.w500,
+              ),
             ),
-          ),
-          SizedBox(height: 2.h),
-          Text(
-            value,
-            style: GoogleFonts.outfit(
-              fontSize: 14.sp,
-              fontWeight: FontWeight.w700,
-              color: valueColor ?? Color(0xff0D241B),
-              letterSpacing: -0.2,
+            SizedBox(height: 2.h),
+            Text(
+              value,
+              style: GoogleFonts.outfit(
+                fontSize: 18.sp,
+                fontWeight: FontWeight.w700,
+                color: valueColor,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -7382,7 +7476,8 @@ class _AssociationHomeState extends ConsumerState<AssociationHome> {
                     Navigator.push(
                       context,
                       CupertinoPageRoute(
-                        builder: (context) => const DefaulterList(),
+                        // MMC alert -> seedha nayi MMC main screen
+                        builder: (context) => MantenanceChargeStatus(),
                       ),
                     ).then((value) {
                       ref.invalidate(commiteDashboardProvider);
@@ -7495,7 +7590,8 @@ class _AssociationHomeState extends ConsumerState<AssociationHome> {
                     Navigator.push(
                       context,
                       CupertinoPageRoute(
-                        builder: (context) => const DefaulterList(),
+                        // MMC alert -> seedha nayi MMC main screen
+                        builder: (context) => MantenanceChargeStatus(),
                       ),
                     ).then((value) {
                       ref.invalidate(commiteDashboardProvider);

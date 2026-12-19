@@ -7,7 +7,7 @@ import 'AuthServiceProvider.dart';
 /// Seedha dio se call (Retrofit .g.dart regenerate nahi karna padta).
 /// Error aaye to dio interceptor (preety.dio.dart) khud snackbar dikhata hai,
 /// isliye screens mein sirf loading band karna hai.
-const String kOtpApiBase = "https://admin.ascentpms.care/rahhul/api/v1";
+const String kOtpApiBase = "https://admin.ascentpms.care/api/v1";
 
 class OtpApi {
   final Dio dio;
