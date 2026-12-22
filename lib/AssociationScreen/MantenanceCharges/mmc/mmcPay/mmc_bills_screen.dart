@@ -296,6 +296,15 @@ class _MmcBillsScreenState extends State<MmcBillsScreen> {
               padding: EdgeInsets.only(top: 6.h),
               child: Text(fineNote, style: MmcUi.t(12, color: MmcUi.amber)),
             ),
+          // Owner + Tenant (19 Dec 2026): bill kisi aur (tenant) ke naam - owner sirf dekhta hai
+          if (mmcStr(b['pay_note']).isNotEmpty)
+            Padding(
+              padding: EdgeInsets.only(top: 6.h),
+              child: Text(
+                mmcStr(b['pay_note']),
+                style: MmcUi.t(12.5, color: MmcUi.muted),
+              ),
+            ),
           if (display == 'rejected' && mmcStr(last['reject_reason']).isNotEmpty)
             Padding(
               padding: EdgeInsets.only(top: 8.h),

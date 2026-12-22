@@ -280,7 +280,19 @@ class _MmcPayScreenState extends State<MmcPayScreen> {
               ),
             ),
 
-          if (balance > 0 && pd.isNotEmpty) ...[
+          // Owner + Tenant (19 Dec 2026): bill tenant ke naam -> owner sirf dekhta hai (pay options nahi)
+          if (mmcStr(b['pay_note']).isNotEmpty) ...[
+            MmcCard(
+              color: MmcUi.amberBg,
+              borderColor: MmcUi.amberBg,
+              child: Text(
+                mmcStr(b['pay_note']),
+                style: MmcUi.t(13, color: MmcUi.amber),
+              ),
+            ),
+            SizedBox(height: 12.h),
+          ],
+          if (balance > 0 && pd.isNotEmpty && b['is_mine'] != false) ...[
             Text(
               'Pay to ${mmcStr(pd['association_name'], 'your association')}',
               style: MmcUi.t(15, weight: FontWeight.w700),

@@ -1632,6 +1632,7 @@ import 'package:property_association_or_resident/Core/data/model/ResponseModel/g
 import 'package:url_launcher/url_launcher.dart';
 
 import '../AssociationDocument/AssociationDocument.dart';
+import 'UnitPeopleSection.dart';
 
 class AssociationPropertyUnitDetails extends ConsumerStatefulWidget {
   final String id;
@@ -1644,6 +1645,11 @@ class AssociationPropertyUnitDetails extends ConsumerStatefulWidget {
 
 class _AssociationPropertyUnitDetailsState
     extends ConsumerState<AssociationPropertyUnitDetails> {
+  // Owner & Tenant section (naya backend). Load ho gaya -> purana "Move Out Resident" button chhupta hai
+  final GlobalKey<UnitPeopleSectionState> _peopleKey =
+      GlobalKey<UnitPeopleSectionState>();
+  bool _peopleLoaded = false;
+
   /// API value -> text field ("N/A" / null -> "")
   String _editText(dynamic v) {
     if (v == null) return "";
@@ -2223,9 +2229,13 @@ class _AssociationPropertyUnitDetailsState
     final canEditUnit = editForm != null && editForm["can_edit"] == true;
     // Move Out (sirf jab unit par resident hai). Purana API -> move_out nahi -> button nahi
     final moveOutInfo = detailState.valueOrNull?.data?.moveOut;
-    final canMoveOut =
-        moveOutInfo != null && moveOutInfo["can_move_out"] == true;
+    final canMoveOut = !_peopleLoaded &&
+        moveOutInfo != null &&
+        moveOutInfo["can_move_out"] == true;
     final moveOutUnitId = (editForm?["id"] ?? widget.id).toString();
+    // Flat vacant (koi owner nahi) -> upar "Add Owner"
+    final showAddOwner =
+        _peopleLoaded && (_peopleKey.currentState?.canAddOwner ?? false);
     return Scaffold(
       backgroundColor: AppColors.scaffoldBg,
       appBar: AppBar(
@@ -2288,6 +2298,40 @@ class _AssociationPropertyUnitDetailsState
                   ],
                 ),
               ),
+              if (showAddOwner) ...[
+                GestureDetector(
+                  onTap: () =>
+                      _peopleKey.currentState?.openPersonForm("owner"),
+                  child: Container(
+                    height: 44.h,
+                    padding: EdgeInsets.symmetric(horizontal: 10.w),
+                    decoration: BoxDecoration(
+                      color: AppColors.heading,
+                      borderRadius: BorderRadius.circular(6.r),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.person_add_alt_1,
+                          color: Colors.white,
+                          size: 18.sp,
+                        ),
+                        SizedBox(width: 4.w),
+                        Text(
+                          "Add Owner",
+                          style: GoogleFonts.outfit(
+                            fontSize: 13.sp,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                SizedBox(width: 8.w),
+              ],
               if (canMoveOut) ...[
                 GestureDetector(
                   onTap: () => _confirmMoveOut(moveOutInfo!, moveOutUnitId),
@@ -2371,6 +2415,17 @@ class _AssociationPropertyUnitDetailsState
                     SizedBox(height: 20.h),
                     _propertyImageCard(banner),
                     SizedBox(height: 16.h),
+                    // Owner & Tenant: add owner / add tenant / move out tenant / change owner
+                    UnitPeopleSection(
+                      key: _peopleKey,
+                      propertyId: moveOutUnitId,
+                      onLoaded: (ok) {
+                        if (mounted) setState(() => _peopleLoaded = ok);
+                      },
+                      onChanged: () => ref.invalidate(
+                        getPropertyUnitDetailsProvider(widget.id),
+                      ),
+                    ),
                     Row(
                       children: [
                         Expanded(

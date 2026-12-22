@@ -870,6 +870,7 @@ import 'package:property_association_or_resident/Core/Constant/appColor.dart';
 import '../../Core/Utils/showMessage.dart';
 import '../../Core/AuthService/AuthServiceProvider.dart';
 import 'provider/addResidentProvider.dart';
+import '../../Core/data/model/ResponseModel/getUnitsModel.dart';
 
 class Addresidentscreen extends ConsumerStatefulWidget {
   const Addresidentscreen({super.key});
@@ -883,7 +884,8 @@ class _AddresidentscreenState extends ConsumerState<Addresidentscreen> {
   bool isConfirmPasswordVisible = false;
   bool associationAgreeTerms = false;
   String? unitNumber;
-  String selectedResidentType = ""; // "owner" | "tenant"
+  String selectedResidentType = "owner"; // "owner" | "tenant"
+  bool ownerLivesHere = true; // sirf Add Owner (naya backend)
   final _formKeyResident = GlobalKey<FormState>();
   bool isLoading = false;
 
@@ -906,6 +908,34 @@ class _AddresidentscreenState extends ConsumerState<Addresidentscreen> {
     confirmPasswordController.dispose();
     vehicleNumberController.dispose();
     super.dispose();
+  }
+
+  /// Naya backend: har unit par has_owner / can_add_owner / can_add_tenant
+  bool _ownerTenantApi(List<AvailableUnit> units) =>
+      units.any((u) => u.hasOwner != null);
+
+  bool _unitSelectable(AvailableUnit e, bool newApi) {
+    if (newApi) {
+      return selectedResidentType == "tenant"
+          ? e.canAddTenant == true
+          : e.canAddOwner == true;
+    }
+    return (e.isSelectable == true) ||
+        (e.isVacant == true && e.isOccupied != true);
+  }
+
+  String _unitLabel(AvailableUnit e, bool newApi) {
+    final no = (e.unitNumber ?? e.propertyName ?? "").toString();
+    if (!newApi) {
+      return e.label ??
+          '$no (${_unitSelectable(e, false) ? "Vacant" : "Occupied"})';
+    }
+    if (e.hasTenant == true) {
+      return '$no (Owner: ${e.flatOwnerName ?? "-"} · Tenant: ${e.flatTenantName ?? "-"})';
+    }
+    if (e.hasOwner == true) return '$no (Owner: ${e.flatOwnerName ?? "-"})';
+    if (e.isOccupied == true) return '$no (Occupied - owner not added)';
+    return '$no (Vacant)';
   }
 
   @override
@@ -954,7 +984,7 @@ class _AddresidentscreenState extends ConsumerState<Addresidentscreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        "Add Resident",
+                        "Add Owner / Tenant",
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: GoogleFonts.outfit(
@@ -1133,10 +1163,173 @@ class _AddresidentscreenState extends ConsumerState<Addresidentscreen> {
                         },
                       ),
                       SizedBox(height: 10.h),
+                      SizedBox(height: 6.h),
+                      Text(
+                        "Add As *",
+                        style: GoogleFonts.outfit(
+                          fontSize: 16.sp,
+                          fontWeight: FontWeight.w500,
+                          color: AppColors.heading,
+                          letterSpacing: -0.2,
+                        ),
+                      ),
+                      SizedBox(height: 8.h),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: GestureDetector(
+                              onTap: () {
+                                setState(() {
+                                  if (selectedResidentType != "owner") {
+                                    unitNumber =
+                                        null; // owner / tenant ke flats alag
+                                  }
+                                  selectedResidentType = "owner";
+                                });
+                              },
+                              child: Container(
+                                padding: EdgeInsets.symmetric(vertical: 11.h),
+                                decoration: BoxDecoration(
+                                  color: selectedResidentType == "owner"
+                                      ? const Color(0xFFE8F5E9)
+                                      : Colors.transparent,
+                                  borderRadius: BorderRadius.circular(8.r),
+                                  border: Border.all(
+                                    color: selectedResidentType == "owner"
+                                        ? const Color(0xFF2E7D32)
+                                        : const Color(0xFFD9D9D0),
+                                    width: selectedResidentType == "owner"
+                                        ? 1.6
+                                        : 1,
+                                  ),
+                                ),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Text(
+                                      "👑",
+                                      style: TextStyle(fontSize: 15.sp),
+                                    ),
+                                    SizedBox(width: 6.w),
+                                    Text(
+                                      "Owner",
+                                      style: GoogleFonts.outfit(
+                                        fontSize: 14.sp,
+                                        fontWeight:
+                                            selectedResidentType == "owner"
+                                            ? FontWeight.w600
+                                            : FontWeight.w500,
+                                        color: selectedResidentType == "owner"
+                                            ? const Color(0xFF2E7D32)
+                                            : AppColors.heading,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                          SizedBox(width: 12.w),
+                          Expanded(
+                            child: GestureDetector(
+                              onTap: () {
+                                setState(() {
+                                  if (selectedResidentType != "tenant") {
+                                    unitNumber =
+                                        null; // owner / tenant ke flats alag
+                                  }
+                                  selectedResidentType = "tenant";
+                                });
+                              },
+                              child: Container(
+                                padding: EdgeInsets.symmetric(vertical: 11.h),
+                                decoration: BoxDecoration(
+                                  color: selectedResidentType == "tenant"
+                                      ? const Color(0xFFFFF3E0)
+                                      : Colors.transparent,
+                                  borderRadius: BorderRadius.circular(8.r),
+                                  border: Border.all(
+                                    color: selectedResidentType == "tenant"
+                                        ? const Color(0xFFE65100)
+                                        : const Color(0xFFD9D9D0),
+                                    width: selectedResidentType == "tenant"
+                                        ? 1.6
+                                        : 1,
+                                  ),
+                                ),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Text(
+                                      "📄",
+                                      style: TextStyle(fontSize: 15.sp),
+                                    ),
+                                    SizedBox(width: 6.w),
+                                    Text(
+                                      "Tenant",
+                                      style: GoogleFonts.outfit(
+                                        fontSize: 14.sp,
+                                        fontWeight:
+                                            selectedResidentType == "tenant"
+                                            ? FontWeight.w600
+                                            : FontWeight.w500,
+                                        color: selectedResidentType == "tenant"
+                                            ? const Color(0xFFE65100)
+                                            : AppColors.heading,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      if (selectedResidentType == "owner" &&
+                          _ownerTenantApi(
+                            getUnit.valueOrNull?.data?.availableUnits ?? [],
+                          ))
+                        Padding(
+                          padding: EdgeInsets.only(top: 8.h),
+                          child: Row(
+                            children: [
+                              SizedBox(
+                                width: 27.w,
+                                height: 27.w,
+                                child: Checkbox(
+                                  value: ownerLivesHere,
+                                  onChanged: (v) => setState(
+                                    () => ownerLivesHere = v ?? false,
+                                  ),
+                                  materialTapTargetSize:
+                                      MaterialTapTargetSize.shrinkWrap,
+                                  visualDensity: VisualDensity.compact,
+                                  side: const BorderSide(
+                                    color: Color(0xFF101C16),
+                                    width: 1,
+                                  ),
+                                ),
+                              ),
+                              SizedBox(width: 8.w),
+                              Expanded(
+                                child: Text(
+                                  "Owner lives in this flat",
+                                  style: GoogleFonts.outfit(
+                                    fontSize: 14.sp,
+                                    fontWeight: FontWeight.w500,
+                                    color: const Color(0xFF101C16),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      SizedBox(height: 10.h),
                       fieldLabel("SELECT UNIT / FLAT *"),
                       getUnit.when(
                         data: (data) {
                           final units = data.data?.availableUnits ?? [];
+                          final newApi = _ownerTenantApi(units);
                           return Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
@@ -1223,13 +1416,7 @@ class _AddresidentscreenState extends ConsumerState<Addresidentscreen> {
                                   return [
                                     const SizedBox.shrink(),
                                     ...units.map((e) {
-                                      final isSelectable =
-                                          (e.isSelectable == true) ||
-                                          (e.isVacant == true &&
-                                              e.isOccupied != true);
-                                      final label =
-                                          e.label ??
-                                          '${e.propertyName ?? e.unitNumber ?? ""} (${isSelectable ? "Vacant" : "Occupied"})';
+                                      final label = _unitLabel(e, newApi);
                                       return Text(
                                         label,
                                         maxLines: 1,
@@ -1271,13 +1458,11 @@ class _AddresidentscreenState extends ConsumerState<Addresidentscreen> {
                                     ),
                                   ),
                                   ...units.map((e) {
-                                    final isSelectable =
-                                        (e.isSelectable == true) ||
-                                        (e.isVacant == true &&
-                                            e.isOccupied != true);
-                                    final label =
-                                        e.label ??
-                                        '${e.propertyName ?? e.unitNumber ?? ""} (${isSelectable ? "Vacant" : "Occupied"})';
+                                    final isSelectable = _unitSelectable(
+                                      e,
+                                      newApi,
+                                    );
+                                    final label = _unitLabel(e, newApi);
                                     return DropdownMenuItem<String>(
                                       enabled: isSelectable,
                                       value:
@@ -1314,9 +1499,12 @@ class _AddresidentscreenState extends ConsumerState<Addresidentscreen> {
                                     height: 1.3,
                                   ),
                                   children: [
-                                    const TextSpan(
-                                      text:
-                                          "One unit can have only one resident. New unit? Add it from ",
+                                    TextSpan(
+                                      text: newApi
+                                          ? (selectedResidentType == "tenant"
+                                                ? "Tenant can be added only to a flat that has an owner and no tenant. New unit? Add it from "
+                                                : "Owner can be added only to a vacant flat (no owner). Every flat: 1 owner + 1 tenant (optional). New unit? Add it from ")
+                                          : "One unit can have only one resident. New unit? Add it from ",
                                     ),
                                     TextSpan(
                                       text:
@@ -1344,120 +1532,6 @@ class _AddresidentscreenState extends ConsumerState<Addresidentscreen> {
                             ),
                           );
                         },
-                      ),
-                      SizedBox(height: 16.h),
-                      Text(
-                        "Resident Type",
-                        style: GoogleFonts.outfit(
-                          fontSize: 16.sp,
-                          fontWeight: FontWeight.w500,
-                          color: AppColors.heading,
-                          letterSpacing: -0.2,
-                        ),
-                      ),
-                      SizedBox(height: 8.h),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: GestureDetector(
-                              onTap: () {
-                                setState(() {
-                                  selectedResidentType = "owner";
-                                });
-                              },
-                              child: Container(
-                                padding: EdgeInsets.symmetric(vertical: 11.h),
-                                decoration: BoxDecoration(
-                                  color: selectedResidentType == "owner"
-                                      ? const Color(0xFFE8F5E9)
-                                      : Colors.transparent,
-                                  borderRadius: BorderRadius.circular(8.r),
-                                  border: Border.all(
-                                    color: selectedResidentType == "owner"
-                                        ? const Color(0xFF2E7D32)
-                                        : const Color(0xFFD9D9D0),
-                                    width: selectedResidentType == "owner"
-                                        ? 1.6
-                                        : 1,
-                                  ),
-                                ),
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Text(
-                                      "👑",
-                                      style: TextStyle(fontSize: 15.sp),
-                                    ),
-                                    SizedBox(width: 6.w),
-                                    Text(
-                                      "Owner",
-                                      style: GoogleFonts.outfit(
-                                        fontSize: 14.sp,
-                                        fontWeight:
-                                            selectedResidentType == "owner"
-                                            ? FontWeight.w600
-                                            : FontWeight.w500,
-                                        color: selectedResidentType == "owner"
-                                            ? const Color(0xFF2E7D32)
-                                            : AppColors.heading,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ),
-                          SizedBox(width: 12.w),
-                          Expanded(
-                            child: GestureDetector(
-                              onTap: () {
-                                setState(() {
-                                  selectedResidentType = "tenant";
-                                });
-                              },
-                              child: Container(
-                                padding: EdgeInsets.symmetric(vertical: 11.h),
-                                decoration: BoxDecoration(
-                                  color: selectedResidentType == "tenant"
-                                      ? const Color(0xFFFFF3E0)
-                                      : Colors.transparent,
-                                  borderRadius: BorderRadius.circular(8.r),
-                                  border: Border.all(
-                                    color: selectedResidentType == "tenant"
-                                        ? const Color(0xFFE65100)
-                                        : const Color(0xFFD9D9D0),
-                                    width: selectedResidentType == "tenant"
-                                        ? 1.6
-                                        : 1,
-                                  ),
-                                ),
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Text(
-                                      "📄",
-                                      style: TextStyle(fontSize: 15.sp),
-                                    ),
-                                    SizedBox(width: 6.w),
-                                    Text(
-                                      "Tenant",
-                                      style: GoogleFonts.outfit(
-                                        fontSize: 14.sp,
-                                        fontWeight:
-                                            selectedResidentType == "tenant"
-                                            ? FontWeight.w600
-                                            : FontWeight.w500,
-                                        color: selectedResidentType == "tenant"
-                                            ? const Color(0xFFE65100)
-                                            : AppColors.heading,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
                       ),
                       SizedBox(height: 16.h),
                       fieldLabel("VEHICLE NUMBER (OPTIONAL)"),
@@ -1545,6 +1619,91 @@ class _AddresidentscreenState extends ConsumerState<Addresidentscreen> {
                                     final service = ref.read(
                                       authServiceProvider,
                                     );
+                                    // Naya backend: Add Owner / Add Tenant (flat ke hisaab se)
+                                    final allUnits =
+                                        getUnit
+                                            .valueOrNull
+                                            ?.data
+                                            ?.availableUnits ??
+                                        [];
+                                    if (_ownerTenantApi(allUnits)) {
+                                      final picked = allUnits
+                                          .where(
+                                            (u) =>
+                                                (u.unitNumber ??
+                                                        u.propertyName ??
+                                                        '')
+                                                    .toString() ==
+                                                unitNumber,
+                                          )
+                                          .toList();
+                                      final pid = picked.isNotEmpty
+                                          ? (picked.first.propertyId ??
+                                                picked.first.id)
+                                          : null;
+                                      if (pid == null) {
+                                        showErrorSnackBar(
+                                          "Please select an apartment / flat",
+                                        );
+                                        return;
+                                      }
+                                      final isTenant =
+                                          selectedResidentType == "tenant";
+                                      final res = await service
+                                          .unitPeopleAction(
+                                            id: pid.toString(),
+                                            action: isTenant
+                                                ? "tenant"
+                                                : "owner",
+                                            body: {
+                                              "name": nameController.text
+                                                  .trim(),
+                                              "email": emailController.text
+                                                  .trim(),
+                                              "phone": mobileController.text
+                                                  .trim(),
+                                              "password": passwordController
+                                                  .text
+                                                  .trim(),
+                                              "confirm_password":
+                                                  confirmPasswordController.text
+                                                      .trim(),
+                                              if (vehicleNumberController.text
+                                                  .trim()
+                                                  .isNotEmpty)
+                                                "vehicle_number":
+                                                    vehicleNumberController.text
+                                                        .trim(),
+                                              if (!isTenant)
+                                                "lives_here": ownerLivesHere,
+                                            },
+                                          );
+                                      if (res["status"] == false) {
+                                        showErrorSnackBar(
+                                          (res["message"] ??
+                                                  "Something went wrong")
+                                              .toString(),
+                                        );
+                                        return;
+                                      }
+                                      showSuccessSnackBar(
+                                        (res["message"] ??
+                                                (isTenant
+                                                    ? "Tenant added"
+                                                    : "Owner added"))
+                                            .toString(),
+                                      );
+                                      if (context.mounted) {
+                                        Navigator.pushReplacement(
+                                          context,
+                                          CupertinoPageRoute(
+                                            builder: (context) =>
+                                                Residentlistscreen(),
+                                          ),
+                                        );
+                                      }
+                                      return;
+                                    }
                                     final response = await service.addResident(
                                       name: nameController.text.trim(),
                                       email: emailController.text.trim(),
@@ -1606,7 +1765,17 @@ class _AddresidentscreenState extends ConsumerState<Addresidentscreen> {
                                   ),
                                 )
                               : Text(
-                                  "Create Account",
+                                  _ownerTenantApi(
+                                        getUnit
+                                                .valueOrNull
+                                                ?.data
+                                                ?.availableUnits ??
+                                            [],
+                                      )
+                                      ? (selectedResidentType == "tenant"
+                                            ? "Add Tenant"
+                                            : "Add Owner")
+                                      : "Create Account",
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: GoogleFonts.outfit(

@@ -3451,6 +3451,26 @@ class AuthService {
     return Map<String, dynamic>.from(res.data as Map);
   }
 
+  /// Association: flat ke Owner + Tenant. GET /committee/units/{propertyId}/people
+  Future<Map<String, dynamic>> getUnitPeople({required String id}) async {
+    final res = await dio!.get("$_base/committee/units/$id/people");
+    return Map<String, dynamic>.from(res.data as Map);
+  }
+
+  /// Association: owner / tenant ke kaam (MMC bill nahi).
+  /// action: "owner" (Add Owner) | "owner/change" | "owner/remove" | "tenant" (Add Tenant) | "tenant/move-out"
+  Future<Map<String, dynamic>> unitPeopleAction({
+    required String id,
+    required String action,
+    Map<String, dynamic> body = const {},
+  }) async {
+    final res = await dio!.post(
+      "$_base/committee/units/$id/$action",
+      data: body,
+    );
+    return Map<String, dynamic>.from(res.data as Map);
+  }
+
   /// Association: society ke guards. GET /committee/guards
   Future<Map<String, dynamic>> getCommitteeGuards() async {
     final res = await dio!.get("$_base/committee/guards");
